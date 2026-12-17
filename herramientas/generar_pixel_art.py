@@ -1117,7 +1117,7 @@ def retrato_marcus():
     return retrato48(c("e8dcc0"), piel, m, despues, c("9a8a6a"))
 
 def retrato_papa48():
-    """Diego: piel morena, afeitado, ojos negros, pelo negro, ropa táctica negra."""
+    """Darg: piel morena, afeitado, ojos negros, pelo negro, ropa táctica negra."""
     piel = c("b98458")
     def m(d):
         hombros(d, c("202026"), c("16161a"))
@@ -1133,7 +1133,7 @@ def retrato_papa48():
     return retrato48(c("3a3a40"), piel, m)
 
 def retrato_mama48():
-    """Danitza: piel blanca, ojos café, pelo rojizo hasta la mitad del cuello con las puntas hacia adentro, polera roja."""
+    """Eve: piel blanca, ojos café, pelo rojizo hasta la mitad del cuello con las puntas hacia adentro, polera roja."""
     piel = c("f2d2bc")
     pelo, pelo2 = c("9a4026"), c("c25a34")
     def m(d):
@@ -1440,9 +1440,9 @@ def pan_hd():
         d.point((46, 91), c("1a1a22")); d.point((50, 91), c("1a1a22"))              # ojitos del gato
     return retrato_hd(c("4a4e58"), c("23252c"), m, despues)
 
-# ------------------------------------------------------------------ DIEGO
+# ------------------------------------------------------------------ DARG
 DI_P = c("c08c62"); DI_PEL = c("0c0c10"); DI_COB = c("8a5a2e")
-def diego_hd():
+def darg_hd():
     def m(d):
         ropa_hd(d, c("1e1e24"), c("101014"))
         cara_hd(d, DI_P, quijada=0.8, menton=40, ancho=26)
@@ -1464,9 +1464,9 @@ def diego_hd():
             d.point((x, yy), c("e0e0ea"))
     return retrato_hd(c("5a4a40"), c("2a2220"), m, despues)
 
-# ------------------------------------------------------------------ DANITZA
+# ------------------------------------------------------------------ EVE
 DA_P = c("f6dccb"); DA_PEL = c("2a1614"); DA_ROJ = c("6e2e22"); DA_ROJ2 = c("9a4630")
-def danitza_hd():
+def eve_hd():
     def m(d):
         ropa_hd(d, c("c8323a"), c("8e2028"))
         cara_hd(d, DA_P, quijada=1.25, menton=43, ancho=29)
@@ -1503,8 +1503,8 @@ def generar_retratos():
         guardar(hacer(), f"retratos/{nombre}.png")
     # Pan y sus padres: se dibujan en grande (96x96) y se reducen, así se ven igual que en los conceptos
     guardar(reducir_hd(pan_hd()), "retratos/pan.png")
-    guardar(reducir_hd(diego_hd()), "retratos/papa.png")
-    guardar(reducir_hd(danitza_hd()), "retratos/mama.png")
+    guardar(reducir_hd(darg_hd()), "retratos/papa.png")
+    guardar(reducir_hd(eve_hd()), "retratos/mama.png")
 
 # ---------------------------------------------------------------------------
 # CRIATURAS (64x64, para el combate)
@@ -2059,7 +2059,7 @@ def luz_anillos(img, cx, cy, radios, colores_noche, calido):
     return ImageChops.multiply(img, mapa)
 
 # ------------------------------------------------------------------ personajes de la intro
-# Diego: moreno, afeitado, ojos negros, todo de negro.  Danitza: piel blanca, ojos café, pelo rojizo, polera roja.
+# Darg: moreno, afeitado, ojos negros, todo de negro.  Eve: piel blanca, ojos café, pelo rojizo, polera roja.
 PAPA = dict(piel=c("b98458"), pelo=c("141418"), ropa=c("26262e"), ropa2=c("30303a"), pant=c("1c1c22"), bota=c("2a2420"), ojos=c("141418"))
 MAMA = dict(piel=c("f6dccb"), pelo=c("3a1c18"), ropa=c("c42e34"), ropa2=c("a8262c"), pant=c("1c1a20"), bota=c("c42e34"), ojos=c("6a4024"))
 MARCUS = dict(piel=c("e0b090"), pelo=c("d8d0c0"), ropa=c("f2efe8"), ropa2=c("d6d0c4"), pant=c("e8e4dc"), bota=c("c8c0b0"))
@@ -2352,7 +2352,7 @@ def generar_cinematica():
 
 
 # ---------------------------------------------------------------------------
-# CONCEPTOS: Pan, Diego y Danitza de cuerpo entero (48x96)
+# CONCEPTOS: Pan, Darg y Eve de cuerpo entero (48x96)
 # ---------------------------------------------------------------------------
 def aclarar(col, f):
     return tuple(min(255, int(v * f)) for v in col[:3]) + (255,)
@@ -2456,9 +2456,9 @@ def pan_cuerpo():
     d.rectangle((31, 39, 33, 46), MOCH)                                   # correa de la mochila
     return terminar(img)
 
-# ---------------------------------------------------------------- DIEGO (papá)
+# ---------------------------------------------------------------- DARG (papá)
 DI_PIEL = c("c08c62"); DI_PELO = c("141418"); DI_OJO = c("141418")
-def diego_cuerpo():
+def darg_cuerpo():
     img = nuevo(48, 96); d = ImageDraw.Draw(img)
     cuerpo_tactico(d, DI_PIEL, c("202026"), c("1a1a20"), c("2a2420"), ancho=1)
     cabeza(d, DI_PIEL, DI_OJO)
@@ -2472,9 +2472,9 @@ def diego_cuerpo():
     d.line((20, 28, 24, 32), c("a8a8b4")); d.line((28, 28, 24, 32), c("a8a8b4"))   # cadena fina
     return terminar(img)
 
-# ---------------------------------------------------------------- DANITZA (mamá)
+# ---------------------------------------------------------------- EVE (mamá)
 DA_PIEL = c("f6dccb"); DA_PELO = c("2e1816"); DA_PELO2 = c("7a3424"); DA_OJO = c("3a1e12")
-def danitza_cuerpo():
+def eve_cuerpo():
     img = nuevo(48, 96); d = ImageDraw.Draw(img)
     rojo = c("c42e34")
     # polera roja, brazos, pantalón ajustado negro, zapatillas rojas
@@ -2529,7 +2529,7 @@ def generar_conceptos():
     for k, linea in enumerate(["Ojos verde", "esmeralda,", "de cazador", "", "Pelo negro con", "reflejos azules", "", "Collar del gato", "con perla morada", "", "Aro de mariposa", "(oreja izquierda)", "", "Todo de negro,", "cargo táctico"]):
         texto_pixel(img, (376, 50 + k * 12), linea, 11, c("c8c8d0"))
     guardar(img, "conceptos/pan.png")
-    # --- Diego y Danitza
+    # --- Darg y Eve
     img = nuevo(W, H)
     gradiente(img, (0, 0, W, H), [c("6a5048"), c("4a3a38"), c("2a2224")])
     d = ImageDraw.Draw(img)
@@ -2538,14 +2538,14 @@ def generar_conceptos():
     for r, a in ((200, 30), (150, 40), (100, 50)):
         dl.ellipse((240 - r, 120 - r, 240 + r, 120 + r), (255, 200, 140, a))
     img.alpha_composite(luz)
-    img.alpha_composite(danitza_cuerpo().resize((96, 192), Image.NEAREST), (236, 56))
-    img.alpha_composite(diego_cuerpo().resize((96, 192), Image.NEAREST), (150, 54))
-    img.alpha_composite(diego_hd(), (30, 90))
-    img.alpha_composite(danitza_hd(), (354, 90))
-    texto_pixel(img, (30, 64), "Diego", 16)
-    texto_pixel(img, (354, 64), "Danitza", 16)
+    img.alpha_composite(eve_cuerpo().resize((96, 192), Image.NEAREST), (236, 56))
+    img.alpha_composite(darg_cuerpo().resize((96, 192), Image.NEAREST), (150, 54))
+    img.alpha_composite(darg_hd(), (30, 90))
+    img.alpha_composite(eve_hd(), (354, 90))
+    texto_pixel(img, (30, 64), "Darg", 16)
+    texto_pixel(img, (354, 64), "Eve", 16)
     texto_pixel(img, (150, 14), "Los padres de Pan", 22)
-    guardar(img, "conceptos/diego_y_danitza.png")
+    guardar(img, "conceptos/padres.png")
 
 # ---------------------------------------------------------------------------
 # EFECTOS DEL COMBATE: sombra bajo los luchadores, chispa de golpe y polvo
