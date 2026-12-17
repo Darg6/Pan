@@ -60,7 +60,7 @@ El nombre que se ve en el menú y en la pantalla de título está en `scripts/ju
 
 ## La historia que ya se puede jugar (prólogo)
 
-1. **El Recuerdo**: la intro con Diego, Danitza y Pan, la Organización, la rejilla y la promesa.
+1. **El Recuerdo**: la intro con Darg, Eve y Pan, la Organización, la rejilla y la promesa.
 2. **El Despertar** en el Refugio Cero: tomar la mochila, revisar la mesa de papá (cartas y
    granada) y ponerse el collar. Después, salir por la escalera.
 3. **El Encuentro**: el Gato Mutado atrapado bajo la viga (tutorial: granada y captura).
@@ -242,7 +242,7 @@ Para probar sin repetir la intro, pon `SALTAR_PROLOGO = true` en `scripts/juego.
 | `arte/criaturas/`    | Criaturas para el combate (64x64, mirando a la derecha, patas en la fila 60) |
 | `arte/personajes/`   | Pan y los personajes en el mapa y en combate |
 | `arte/retratos/`     | Caras que salen en los diálogos (48x48, también las de los 6 comandantes) |
-| `arte/conceptos/`    | Hojas de diseño de Pan, Diego y Danitza (no se usan en el juego, son de referencia) |
+| `arte/conceptos/`    | Hojas de diseño de Pan, Darg y Eve (no se usan en el juego, son de referencia) |
 | `arte/cinematica/`   | Imágenes de la intro y los primeros planos de Pan (decisión de Kael) |
 | `arte/fondos/`       | Fondos de combate por capas (cielo, nubes, montañas, ruinas, suelo). Cada zona de encuentro elige el suyo con `fondo` (paramo, pastizal, chatarra, dunas, bastion, autopista, sumidero, laboratorio, smog, neon, casino, bosque, valle) |
 | `arte/efectos/`      | Sombra, chispa de golpe y polvo del combate |
