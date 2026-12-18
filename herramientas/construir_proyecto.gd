@@ -70,7 +70,7 @@ const MARMOL := {
 	"f": ["flores_1"], "F": ["flores_2"], "S": ["seto"], "~": ["agua_1", "agua_2"], "o": ["borde_fuente"],
 	"N": ["nube_1", "nube_1", "nube_2"], "|": ["barandal"], "E": ["escalinata"], "s": ["servicio"],
 	"M": ["muro_blanco_top"], "W": ["muro_blanco"], "t": ["tierra"], "v": ["salvaje_1", "salvaje_2"],
-	"b": ["banco"], "l": ["farol"], "B": ["bola"], "V": ["vitral"], "_": ["suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_2"],
+	"b": ["banco"], "l": ["farol"], "B": ["bola"], "V": ["vitral"], "_": ["suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_2"],
 	"a": ["alfombra"], "A": ["alfombra_borde"], "C": ["columna"],
 }
 const INTERIOR := {
