@@ -559,3 +559,25 @@ func fotos_final() -> void:
 		var img: Image = r.get_viewport().get_texture().get_image()
 		img.save_png(OS.get_user_data_dir() + "/fotos/final_%02d.png" % n)
 	r.revisar(r.mapa() != null and r.mapa().nombre_mapa == "cuspide", "El final termina en Cúspide")
+
+
+## Fotos del combate contra Marcus y contra un guardia (fondos y criaturas nuevas).
+func fotos_combate() -> void:
+	Engine.time_scale = 1.0
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/fotos")
+	for f in ["cuspide_visitada", "aguja_abierta", "guardia_alba_1_derrotado", "guardia_alba_2_derrotado", "marcus_hablo", "aguja_visitada"]:
+		Juego.flags[f] = true
+	var m = await r.ir(AGUJA, "Trono")
+	for paso in 1:
+		r.bot.pausa_combate = true
+		m = r.mapa()
+		m.correr(Historia.ejecutar.bind("marcus", m.get_node("Entidades/Marcus")))
+		for n in 6:
+			await _esperar(1.5)
+			var img: Image = r.get_viewport().get_texture().get_image()
+			img.save_png(OS.get_user_data_dir() + "/fotos/combate_%d%d.png" % [paso, n])
+		r.bot.pausa_combate = false
+		Juego.bonus_ataque = 5.0
+		await r.quieto()

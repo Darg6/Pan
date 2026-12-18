@@ -12,6 +12,7 @@ var combates := 0
 var registrar_mensajes := false     # guarda los mensajes del combate (para revisar mecánicas)
 var mensajes: Array[String] = []
 var acciones_combate := 0
+var pausa_combate := false          # avanza los mensajes pero no elige acciones (para tomar fotos)
 var _ocupado_combate := false
 
 
@@ -59,7 +60,7 @@ func _process(_delta: float) -> void:
 				compras.clear()
 				tienda.cerrar()
 	# Combate
-	if escena.get_script() and str(escena.get_script().resource_path).ends_with("combate.gd"):
+	if escena.get_script() and str(escena.get_script().resource_path).ends_with("combate.gd") and not pausa_combate:
 		_jugar_combate(escena)
 	if registrar_mensajes and escena.get("mensaje") is Label:
 		var txt: String = escena.mensaje.text
