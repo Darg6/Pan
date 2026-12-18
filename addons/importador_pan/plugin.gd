@@ -5,7 +5,7 @@ extends EditorPlugin
 ## termine la barra de importación). Entonces los tilesets y mapas no cargan.
 ##
 ## Este plugin revisa cada archivo que tiene su ".import" y, si a Godot le falta la versión
-## importada (o quedó de una versión vieja del archivo), la importa en el momento:
+## importada (o quedó de una versión vieja del archivo, o quedó rota), la importa en el momento:
 ##   - al abrir Godot y cada vez que Godot termina de revisar los archivos,
 ##   - y justo antes de correr el juego (F5 / F6).
 ## Así nunca hace falta borrar la carpeta .godot a mano.
@@ -103,4 +103,20 @@ static func necesita_importar(fuente: String) -> bool:
 	var ruta_md5 := "res://.godot/imported/%s-%s.md5" % [fuente.get_file(), fuente.md5_text()]
 	if md5.load(ruta_md5) != OK:
 		return true
-	return str(md5.get_value("", "source_md5", "")) != FileAccess.get_md5(fuente)
+	if str(md5.get_value("", "source_md5", "")) != FileAccess.get_md5(fuente):
+		return true
+	# Lo importado puede estar roto (vacío o a medio escribir si Godot se cerró o se colgó
+	# importando). Godot no lo revisa y el juego no puede cargar la imagen: hay que reimportarla.
+	for destino in destinos:
+		if not importado_sano(str(destino)):
+			return true
+	return false
+
+
+## true si el archivo importado se puede cargar.
+static func importado_sano(destino: String) -> bool:
+	var f := FileAccess.open(destino, FileAccess.READ)
+	if f == null or f.get_length() < 16:
+		return false
+	f.close()
+	return ResourceLoader.load(destino, "", ResourceLoader.CACHE_MODE_IGNORE) != null
