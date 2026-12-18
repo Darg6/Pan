@@ -2660,11 +2660,15 @@ if __name__ == "__main__":
     import arte_sumidero  # arte de la Ciudad 2 (El Sumidero): herramientas/arte_sumidero.py
     import arte_neon      # arte de la Ciudad 3 (Ciudad Neón): herramientas/arte_neon.py
     import arte_valle     # arte de la Ciudad 4 (Valle Ceniza): herramientas/arte_valle.py
+    import arte_fortaleza  # arte de la Ciudad 5 (Fortaleza de Hierro): herramientas/arte_fortaleza.py
+    import arte_cuspide    # arte de la Ciudad 6 (Cúspide) y los finales: herramientas/arte_cuspide.py
     FONDOS_COMBATE.update({"dunas": arte_bastion.fondo_dunas, "bastion": arte_bastion.fondo_bastion,
                            "sumidero": arte_sumidero.fondo_sumidero, "laboratorio": arte_sumidero.fondo_laboratorio,
                            "autopista": arte_sumidero.fondo_autopista,
                            "smog": arte_neon.fondo_smog, "neon": arte_neon.fondo_neon, "casino": arte_neon.fondo_casino,
-                           "bosque": arte_valle.fondo_bosque, "valle": arte_valle.fondo_valle})
+                           "bosque": arte_valle.fondo_bosque, "valle": arte_valle.fondo_valle,
+                           "canon": arte_fortaleza.fondo_canon, "fortaleza": arte_fortaleza.fondo_fortaleza,
+                           "cuspide": arte_cuspide.fondo_cuspide, "trono": arte_cuspide.fondo_trono})
     generar_tiles_exterior()
     generar_tiles_interior()
     generar_objetos()
@@ -2685,8 +2689,13 @@ if __name__ == "__main__":
     TILES_NEON = arte_neon.generar_tiles_neon()
     arte_valle.generar()
     TILES_CENIZA = arte_valle.generar_tiles_valle()
+    arte_fortaleza.generar()
+    TILES_HIERRO = arte_fortaleza.generar_tiles_fortaleza()
+    arte_cuspide.generar()
+    TILES_MARMOL = arte_cuspide.generar_tiles_cuspide()
     with open(os.path.join(ARTE, "tiles", "tiles.json"), "w", encoding="utf-8") as f:
         json.dump({"exterior": TILES_EXT, "interior": TILES_INT, "subterraneo": TILES_SUB,
-                   "neon": TILES_NEON, "ceniza": TILES_CENIZA}, f, indent=1, ensure_ascii=False)
+                   "neon": TILES_NEON, "ceniza": TILES_CENIZA,
+                   "hierro": TILES_HIERRO, "marmol": TILES_MARMOL}, f, indent=1, ensure_ascii=False)
     print("Listo:", len(TILES_EXT), "tiles exteriores,", len(TILES_INT), "interiores,", len(TILES_SUB), "del subterráneo,",
-          len(TILES_NEON), "de Neón y", len(TILES_CENIZA), "de ceniza")
+          len(TILES_NEON), "de Neón,", len(TILES_CENIZA), "de ceniza,", len(TILES_HIERRO), "de hierro y", len(TILES_MARMOL), "de mármol")

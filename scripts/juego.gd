@@ -60,6 +60,14 @@ const OBJETOS := {
 		"desc": "Lo que Kael sabe del Líder: sus defensas y sus puntos débiles." },
 	"grabacion_padres": { "nombre": "Grabación de mis padres", "tipo": "clave", "precio": 0, "max": 1,
 		"desc": "Una grabación escondida de mamá y papá. Se puede escuchar desde la mochila." },
+	# Fortaleza de Hierro (Ciudad 5)
+	"inhibidor": { "nombre": "Inhibidor de Señal", "tipo": "clave", "precio": 0, "max": 1,
+		"desc": "Lo armó la doctora Ilse con 3 bobinas de cobre. El Destino Letal del Oráculo tarda un turno más." },
+	"pase_valera": { "nombre": "Pase de Valera", "tipo": "clave", "precio": 0, "max": 1,
+		"desc": "La placa de mando de Valera. Abre el ascensor de carga hacia Cúspide." },
+	# Cúspide (Ciudad 6)
+	"semillas_eve": { "nombre": "Semillas de Eve", "tipo": "clave", "precio": 0, "max": 1,
+		"desc": "Una cajita de metal con semillas y la letra de mamá: 'Para cuando el cielo vuelva a ser azul'." },
 }
 ## Lo que pagan los mercaderes por cada Reliquia del Viejo Mundo (cables, placas, relojes...).
 const PRECIO_RELIQUIA := 10
@@ -200,7 +208,9 @@ func _mostrar_error(texto: String) -> void:
 # ---------------------------------------------------------------------------
 const MAPAS := ["res://escenas/mapas/refugio_cero.tscn", "res://escenas/mapas/superficie.tscn", "res://escenas/mapas/bastion_oxido.tscn",
 	"res://escenas/mapas/autopista.tscn", "res://escenas/mapas/sumidero.tscn", "res://escenas/mapas/paso_smog.tscn",
-	"res://escenas/mapas/ciudad_neon.tscn", "res://escenas/mapas/bosque_calcinado.tscn", "res://escenas/mapas/valle_ceniza.tscn"]
+	"res://escenas/mapas/ciudad_neon.tscn", "res://escenas/mapas/bosque_calcinado.tscn", "res://escenas/mapas/valle_ceniza.tscn",
+	"res://escenas/mapas/canon_helado.tscn", "res://escenas/mapas/fortaleza_hierro.tscn", "res://escenas/mapas/cuspide.tscn",
+	"res://escenas/mapas/aguja_del_alba.tscn"]
 
 func _autodiagnostico() -> void:
 	var problemas: Array[String] = []
@@ -493,6 +503,7 @@ func hp_max_carta(carta: Dictionary) -> int:
 ## Agrega una carta. Si ya la tenías, suma un duplicado (y quizá sube de nivel).
 func agregar_carta(id: String) -> Dictionary:
 	var i := indice_carta(id)
+	_registrar_especie(id)
 	if i == -1:
 		var carta := { "id": id, "cantidad": 1, "hp": 0 }
 		carta["hp"] = hp_max_carta(carta)
@@ -507,6 +518,27 @@ func agregar_carta(id: String) -> Dictionary:
 	if carta["hp"] > 0:
 		carta["hp"] += hp_max_carta(carta) - hp_max_antes
 	return { "nueva": false, "nivel_antes": nivel_antes, "nivel_despues": nivel_despues, "cantidad": carta["cantidad"] }
+
+
+## Las especies que Pan tuvo alguna vez (aunque después vendiera la carta). Se guarda en las banderas.
+func _registrar_especie(id: String) -> void:
+	var lista = flags.get("especies", [])
+	if not lista is Array:
+		lista = []
+	if not id in lista:
+		lista.append(id)
+	flags["especies"] = lista
+
+
+## Cuántas criaturas distintas atrapaste (para la colección del post-juego).
+func especies_atrapadas() -> int:
+	for carta in mochila:   # partidas viejas: las cartas que ya tenías cuentan
+		_registrar_especie(carta["id"])
+	var n := 0
+	for id in flags.get("especies", []):
+		if criaturas.has(id):
+			n += 1
+	return n
 
 
 func equipo() -> Array:
@@ -751,13 +783,23 @@ func guardar() -> bool:
 	if cambiando_escena or escena == null or not escena.has_method("puede_guardar") or not escena.puede_guardar():
 		return false
 	var pos: Vector2 = escena.pan.global_position
+	return _guardar_datos(escena.scene_file_path, escena.nombre_mapa, [pos.x, pos.y])
+
+
+## Guarda sin estar en un mapa (ej. en el final): al cargar, Pan aparece en su lugar de descanso.
+func guardar_en_descanso() -> bool:
+	var ruta: String = lugar_descanso["mapa"]
+	return _guardar_datos(ruta, ruta.get_file().get_basename(), null)
+
+
+func _guardar_datos(ruta_mapa: String, nombre_mapa: String, posicion) -> bool:
 	var datos := {
 		"version": VERSION_GUARDADO,
 		"fecha": Time.get_datetime_string_from_system(false, true),
 		"tiempo_jugado": tiempo_jugado,
-		"mapa": escena.scene_file_path,
-		"nombre_mapa": escena.nombre_mapa,
-		"posicion": [pos.x, pos.y],
+		"mapa": ruta_mapa,
+		"nombre_mapa": nombre_mapa,
+		"posicion": posicion,
 		"mochila": mochila,
 		"objetos": objetos,
 		"monedas": monedas,
@@ -809,7 +851,9 @@ func resumen_partida() -> Dictionary:
 		return {}
 	var lugares := { "refugio_cero": "Refugio Cero", "superficie": "La Superficie", "bastion_oxido": "Bastión de Óxido",
 		"autopista": "La Autopista Quemada", "sumidero": "El Sumidero", "paso_smog": "El Paso del Smog",
-		"ciudad_neon": "Ciudad Neón", "bosque_calcinado": "El Bosque Calcinado", "valle_ceniza": "Valle Ceniza" }
+		"ciudad_neon": "Ciudad Neón", "bosque_calcinado": "El Bosque Calcinado", "valle_ceniza": "Valle Ceniza",
+		"canon_helado": "El Cañón Helado", "fortaleza_hierro": "La Fortaleza de Hierro", "cuspide": "Cúspide",
+		"aguja_del_alba": "La Aguja del Alba" }
 	var nombre: String = datos.get("nombre_mapa", "")
 	var minutos := int(float(datos.get("tiempo_jugado", 0.0)) / 60.0)
 	return {
@@ -893,17 +937,25 @@ const PRUEBA_BANDERAS := [
 	# Ciudad 3: el Paso del Smog y Ciudad Neón
 	["smog_visitado", "gas_falso_visto", "patrullero_derrotado", "neon_visitado", "hablo_coral", "guardia_neon_1_derrotado",
 		"guardia_neon_2_derrotado", "silas_espera", "ilusion_vista", "silas_derrotado", "torres_apagadas", "neon_liberado"],
+	# Ciudad 4: el Bosque Calcinado y Valle Ceniza (en la prueba, Kael fue perdonado)
+	["bosque_visitado", "valle_visitado", "comio_olla", "hablo_hugo", "recaudador_derrotado", "kael_hablo", "kael_derrotado",
+		"kael_perdonado", "valle_liberado", "pista_cabana", "pista_monumento", "pista_puesto"],
+	# Ciudad 5: el Cañón Helado y la Fortaleza de Hierro
+	["canon_visitado", "fortaleza_visitada", "convoy_visto", "bandido_derrotado", "bandida_derrotada", "valera_hablo",
+		"valera_derrotada", "fortaleza_liberada"],
 ]
 const PRUEBA_EQUIPOS := [
 	[["gato_mutado", 2], ["oso_de_escoria", 1]],
 	[["gato_mutado", 4], ["oso_de_escoria", 2], ["aves_negras", 2], ["enjambre_mecanico", 1]],
 	[["gato_mutado", 8], ["espectro_sonico", 2], ["lobo_de_ceniza", 4], ["gusano_devorador", 4], ["burbuja_toxica", 2], ["bestia_blanca", 2]],
 	[["gato_mutado", 16], ["espectro_sonico", 8], ["lobo_de_ceniza", 8], ["gusano_devorador", 8], ["bailarina_electrica", 4], ["caballero_de_neon", 4]],
+	[["gato_mutado", 32], ["espectro_sonico", 16], ["lobo_de_ceniza", 16], ["gusano_devorador", 16], ["bailarina_electrica", 8], ["caballero_de_neon", 8]],
+	[["gato_mutado", 64], ["espectro_sonico", 32], ["lobo_de_ceniza", 32], ["gusano_devorador", 32], ["caballero_de_neon", 16], ["vigilante_ciego", 16]],
 ]
 
 
 func preparar_prueba(ciudad: int) -> void:
-	ciudad = clampi(ciudad, 1, 4)
+	ciudad = clampi(ciudad, 1, PRUEBA_EQUIPOS.size())
 	nueva_partida()
 	modo_prueba = true
 	for i in ciudad:
@@ -919,7 +971,7 @@ func preparar_prueba(ciudad: int) -> void:
 		agregar_carta(criaturas.keys()[0])
 	dormir()
 	bonus_ataque = 0.10 * (ciudad - 1)
-	monedas = [60, 150, 300, 400][ciudad - 1]
+	monedas = [60, 150, 300, 400, 500, 700][ciudad - 1]
 	objetos["carta_vinculo"] = 10
 	objetos["granada_aturdidora"] = 1
 	dar_objeto("cura_50", 4)
@@ -933,12 +985,25 @@ func preparar_prueba(ciudad: int) -> void:
 		dar_objeto("cura_80", 1)
 	if ciudad >= 4:
 		dar_objeto("visor_polarizado", 1)
+	if ciudad >= 5:
+		dar_objeto("codigos_capital", 1)
+		dar_objeto("mapa_debilidades", 1)
+		dar_objeto("grabacion_padres", 1)
+		dar_objeto("cura_80", 1)
+		dar_objeto("potenciador_70", 1)
+	if ciudad >= 6:
+		dar_objeto("pase_valera", 1)
+		dar_objeto("inhibidor", 1)
+		dar_objeto("cura_80", 3)
 	var inicio: Array = [
 		["res://escenas/mapas/bastion_oxido.tscn", "Puerta", { "mapa": "res://escenas/mapas/superficie.tscn", "entrada": "Fogata" },
 			"Llega a Bastión de Óxido y encuentra al Comandante Rictus."],
 		["res://escenas/mapas/sumidero.tscn", "Escalera", { "mapa": "res://escenas/mapas/bastion_oxido.tscn", "entrada": "Posada" }, ""],
 		["res://escenas/mapas/paso_smog.tscn", "Oeste", { "mapa": "res://escenas/mapas/sumidero.tscn", "entrada": "Posada" }, ""],
 		["res://escenas/mapas/bosque_calcinado.tscn", "Oeste", { "mapa": "res://escenas/mapas/ciudad_neon.tscn", "entrada": "Motel" }, ""],
+		["res://escenas/mapas/canon_helado.tscn", "Sur", { "mapa": "res://escenas/mapas/valle_ceniza.tscn", "entrada": "Cama" }, ""],
+		["res://escenas/mapas/fortaleza_hierro.tscn", "Ascensor", { "mapa": "res://escenas/mapas/fortaleza_hierro.tscn", "entrada": "Enfermeria" },
+			"Sube por el ascensor de carga (noreste de la Fortaleza) hacia Cúspide, la ciudad de Marcus."],
 	][ciudad - 1]
 	lugar_descanso = inicio[2]
 	mision = inicio[3]

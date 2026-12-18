@@ -19,6 +19,7 @@ Leyenda extra de Bastión de Óxido (ciudad 1):
   D E  puerta de contenedor rojo / azul    w e  ventana de contenedor rojo / azul    L  farol
   b  cinta transportadora    l  charco de aceite    g  fondo seco del puerto    x  reja con púas
 """
+import math
 import os
 import random
 
@@ -703,3 +704,184 @@ for _ in range(34):
         vc[y][x] = r.choice("Ttry")
 guardar("valle_ceniza.txt", vc)
 print("Mapas de las Ciudades 3 y 4 escritos")
+
+
+# ---------------------------------------------------------------------------
+# EL CAÑÓN HELADO (camino de Valle Ceniza a la Fortaleza de Hierro). Atlas "hierro":
+#   . nieve   _ sendero pisado   i hielo   h nieve alta (criaturas)   # roca con nieve   R roca
+#   P pino nevado   e escombro   k cajas   o barril   x alambre de púas
+# Se entra por el sur (desde el valle) y se sube hacia el norte, hasta el portón de la Fortaleza.
+# ---------------------------------------------------------------------------
+r = random.Random(6606)
+CW, CH = 44, 60
+ch = grilla(CW, CH, ".")
+# paredes del cañón: se angostan y se abren mientras sube
+for y in range(CH):
+    izq = 3 + int(3 * math.sin(y / 7.0)) + (2 if 20 < y < 34 else 0)
+    der = CW - 4 - int(3 * math.cos(y / 6.0)) - (2 if 36 < y < 48 else 0)
+    g_rect(ch, 0, y, izq, y, "#")
+    g_rect(ch, der, y, CW - 1, y, "#")
+    ch[y][izq] = "R" if y % 3 else "#"
+g_rect(ch, 0, 0, CW - 1, 1, "#")
+# el sendero: sube zigzagueando desde el sur (x 21-22) hasta el portón (x 21-22)
+def sendero_c(pts):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        g_rect(ch, min(x0, x1), min(y0, y1), max(x0, x1) + 1, max(y0, y1) + 1, "_")
+sendero_c([(21, CH - 1), (21, 50), (14, 50), (14, 38), (28, 38), (28, 26), (16, 26), (16, 16), (21, 16), (21, 2)])
+# lagunas congeladas y nieve alta (aquí cazan los Lobos, las Aves y los Cazadores)
+for (cx, cy, rx, ry) in ((29, 52, 5, 2), (8, 30, 3, 2), (33, 18, 4, 2)):
+    g_blob(ch, r, cx, cy, rx, ry, "i", ".")
+for (cx, cy, rx, ry) in ((10, 44, 5, 3), (33, 44, 5, 3), (22, 31, 5, 3), (10, 21, 4, 3), (31, 10, 5, 3), (10, 8, 4, 2)):
+    g_blob(ch, r, cx, cy, rx, ry, "h", ".")
+for _ in range(40):
+    x, y = r.randrange(4, CW - 4), r.randrange(3, CH - 2)
+    if ch[y][x] == ".":
+        ch[y][x] = r.choice("PPPee")
+# el puesto de control abandonado (campamento de Mateo) y cajas de la Organización
+for (x, y) in ((25, 47), (26, 47), (5, 36), (36, 30)):
+    ch[y][x] = r.choice("ko")
+# frente al portón: patio de nieve pisada y alambre de púas
+g_rect(ch, 12, 2, 31, 7, "_")
+g_rect(ch, 6, 8, 18, 8, "x"); g_rect(ch, 25, 8, 37, 8, "x")
+for y in range(2, 8):
+    for x in range(4, 12):
+        if ch[y][x] == ".":
+            ch[y][x] = "x" if x == 11 else "."
+    for x in range(32, CW - 4):
+        if ch[y][x] == ".":
+            ch[y][x] = "x" if x == 32 else "."
+guardar("canon_helado.txt", ch)
+
+
+# ---------------------------------------------------------------------------
+# LA FORTALEZA DE HIERRO (Ciudad 5). Atlas "hierro" (misma leyenda) y además:
+#   c , concreto (, con nieve)   - línea amarilla   r rejilla   = rieles   M muro (arriba)   W w muro (con ventana)
+#   X alambre en el patio   b banco de trabajo   D puerta de acero   p q perreras (criaturas)
+# Las construcciones grandes (taller, pabellón, comandancia, torres...) las pone construir_proyecto.gd.
+# ---------------------------------------------------------------------------
+r = random.Random(7707)
+FW, FH = 60, 48
+fo = grilla(FW, FH, "c")
+g_manchas(fo, r, 0, 0, FW - 1, FH - 1, ",", 0.18, "c")
+# muralla exterior
+g_rect(fo, 0, 0, FW - 1, 0, "M"); g_rect(fo, 0, 1, FW - 1, 1, "W")
+g_rect(fo, 0, 0, 1, FH - 1, "M"); g_rect(fo, FW - 2, 0, FW - 1, FH - 1, "M")
+g_rect(fo, 0, FH - 2, FW - 1, FH - 2, "M"); g_rect(fo, 0, FH - 1, FW - 1, FH - 1, "W")
+for x in range(3, FW - 3, 6):
+    fo[1][x] = "w"
+# entrada por el desagüe (sur)
+g_rect(fo, 29, FH - 2, 30, FH - 1, "r")
+# muro interior entre el patio de entrada y el patio de formación (con su portón abierto)
+g_rect(fo, 2, 36, FW - 3, 36, "M"); g_rect(fo, 2, 37, FW - 3, 37, "W")
+g_rect(fo, 27, 36, 32, 37, "-")
+for x in range(4, FW - 4, 5):
+    if fo[37][x] == "W":
+        fo[37][x] = "w"
+# patio de entrada (sur): rieles del camión de suministros y cajas
+g_rect(fo, 26, 38, 26, FH - 3, "="); g_rect(fo, 33, 38, 33, FH - 3, "=")
+for (x, y) in ((4, 40), (5, 40), (4, 41), (20, 44), (40, 39), (41, 39), (54, 41)):
+    fo[y][x] = r.choice("koo")
+g_rect(fo, 2, 38, 2, FH - 3, "c")
+# patio de formación (centro): líneas amarillas donde forman los presos
+g_rect(fo, 20, 14, 39, 34, "c")
+for y in (18, 24, 30):
+    g_rect(fo, 22, y, 37, y, "-")
+fo[34][29] = "r"; fo[14][21] = "r"; fo[14][38] = "r"
+# taller (oeste): bancos de trabajo
+for y in (29, 32):
+    for x in range(4, 18, 4):
+        fo[y][x] = "b"; fo[y][x + 1] = "b"
+g_rect(fo, 2, 17, 19, 17, "X")
+# pabellón de celdas y enfermería (este)
+g_rect(fo, 40, 17, FW - 3, 17, "X")
+# perreras de Valera (noroeste): aquí sus bestias andan sueltas
+g_rect(fo, 2, 2, 15, 12, "p")
+g_manchas(fo, r, 2, 2, 15, 12, "q", 0.2, "p")
+g_rect(fo, 16, 2, 16, 12, "X"); fo[7][16] = "p"; fo[8][16] = "p"
+g_rect(fo, 2, 13, 16, 13, "X")
+# frente a la comandancia (norte-centro) y el ascensor de carga (noreste)
+g_rect(fo, 24, 2, 35, 13, "c")
+g_rect(fo, 44, 2, 57, 13, "c")
+g_rect(fo, 50, 3, 51, 12, "=")
+for (x, y) in ((40, 4), (41, 4), (19, 6), (37, 9), (56, 14), (3, 15)):
+    fo[y][x] = r.choice("ko")
+guardar("fortaleza_hierro.txt", fo)
+print("Mapas de la Ciudad 5 escritos")
+
+
+# ---------------------------------------------------------------------------
+# CÚSPIDE (Ciudad 6). Atlas "marmol":
+#   . mármol   , mármol con oro   = camino de oro   g césped   f F flores   S seto   ~ agua   o borde de fuente
+#   N nubes (el borde de la meseta)   | barandal de cristal   E escalinata   s plataforma de servicio
+#   M W muro blanco   t tierra   v jardín salvaje de Eve (criaturas)   b banco   l farol   B arbusto en bola
+# Las construcciones grandes (la Aguja, la fuente, las villas, el invernadero...) las pone construir_proyecto.gd.
+# ---------------------------------------------------------------------------
+r = random.Random(8808)
+KW, KH = 56, 46
+cu = grilla(KW, KH, "g")
+# nubes alrededor y el barandal de cristal al borde
+g_rect(cu, 0, 0, KW - 1, 1, "N"); g_rect(cu, 0, KH - 2, KW - 1, KH - 1, "N")
+g_rect(cu, 0, 0, 1, KH - 1, "N"); g_rect(cu, KW - 2, 0, KW - 1, KH - 1, "N")
+g_rect(cu, 2, 2, KW - 3, 2, "|"); g_rect(cu, 2, KH - 3, KW - 3, KH - 3, "|")
+g_rect(cu, 2, 2, 2, KH - 3, "|"); g_rect(cu, KW - 3, 2, KW - 3, KH - 3, "|")
+# la Aguja del Alba (norte): explanada de mármol y la escalinata
+g_rect(cu, 3, 3, KW - 4, 11, "g")
+g_rect(cu, 19, 3, 36, 11, ".")
+g_rect(cu, 22, 12, 33, 13, "E")
+g_rect(cu, 18, 14, 37, 15, ".")
+# avenida de oro desde el ascensor (sur) hasta la Aguja, con la plaza de la fuente al medio
+g_rect(cu, 26, 16, 29, 41, "."); g_rect(cu, 27, 16, 28, 41, "=")
+g_rect(cu, 18, 19, 37, 31, ".")
+for y in (19, 31):
+    g_rect(cu, 18, y, 37, y, ",")
+g_rect(cu, 18, 19, 18, 31, ","); g_rect(cu, 37, 19, 37, 31, ",")
+g_rect(cu, 18, 25, 37, 25, "=")
+# la fuente (se dibuja encima; aquí el agua que la rodea, que no se puede pisar)
+g_rect(cu, 25, 23, 30, 27, "o"); g_rect(cu, 26, 24, 29, 26, "~")
+# plataforma de servicio del ascensor de carga (sur)
+g_rect(cu, 24, 38, 31, KH - 4, "s")
+g_rect(cu, 26, 38, 29, 38, ".")
+# calles hacia las villas (oeste) y hacia el jardín (este)
+g_rect(cu, 4, 25, 17, 26, "."); g_rect(cu, 38, 25, 51, 26, ".")
+g_rect(cu, 11, 8, 12, 37, ".")
+g_rect(cu, 4, 36, 23, 37, ".")
+# setos que encierran los jardines perfectos y canteros de flores
+for (x0, y0, x1, y1) in ((4, 4, 17, 4), (4, 17, 9, 17), (14, 17, 17, 17), (38, 4, 51, 4), (38, 17, 51, 17)):
+    g_rect(cu, x0, y0, x1, y1, "S")
+for (x0, y0, x1, y1, ch) in ((14, 20, 16, 23, "f"), (14, 28, 16, 31, "F"), (39, 20, 41, 23, "F"), (32, 33, 35, 35, "f"),
+                              (20, 33, 23, 35, "F"), (40, 8, 47, 10, "f")):
+    g_rect(cu, x0, y0, x1, y1, ch)
+for (x, y) in ((19, 20), (36, 20), (19, 30), (36, 30), (24, 16), (31, 16), (25, 37), (30, 37)):
+    cu[y][x] = "l"
+for (x, y) in ((21, 21), (34, 21), (21, 29), (34, 29)):
+    cu[y][x] = "b"
+for (x, y) in ((5, 19), (5, 31), (17, 34), (38, 14), (51, 14), (20, 14), (35, 14)):
+    cu[y][x] = "B"
+# el jardín de Eve (sureste): lo único que crece como quiere. Un seto lo separa, con una entrada.
+g_rect(cu, 37, 27, 37, KH - 4, "S"); cu[33][37] = "."; cu[34][37] = "."
+g_rect(cu, 38, 27, KW - 4, KH - 4, "v")
+g_blob(cu, r, 45, 37, 5, 3, "t", sobre="v")
+g_rect(cu, 38, 33, 41, 34, ".")
+# el mirador del noreste: grietas viejas donde (más adelante) anidan bestias raras
+g_rect(cu, 40, 5, 51, 7, "v")
+guardar("cuspide.txt", cu)
+
+# ---------------------------------------------------------------------------
+# LA AGUJA DEL ALBA por dentro: la sala del trono. Atlas "marmol":
+#   M W muro blanco   V vitral   _ mármol negro   a alfombra roja (A con borde de oro)   C columna
+# ---------------------------------------------------------------------------
+AW, AH = 30, 24
+ag = grilla(AW, AH, "_")
+g_rect(ag, 0, 0, AW - 1, 0, "M"); g_rect(ag, 0, 1, AW - 1, 2, "W")
+g_rect(ag, 0, 0, 1, AH - 1, "M"); g_rect(ag, AW - 2, 0, AW - 1, AH - 1, "M")
+g_rect(ag, 0, AH - 1, AW - 1, AH - 1, "M")
+for x in range(4, AW - 4, 4):
+    if not 10 <= x <= 19:
+        ag[1][x] = "V"
+g_rect(ag, 13, 6, 16, AH - 1, "a"); g_rect(ag, 13, 6, 13, AH - 1, "A"); g_rect(ag, 16, 6, 16, AH - 1, "A")
+for x in (6, 10, 19, 23):
+    for y in (6, 10, 14, 18):
+        ag[y][x] = "C"
+g_rect(ag, 14, AH - 1, 15, AH - 1, "a")
+guardar("aguja_del_alba.txt", ag)
+print("Mapas de la Ciudad 6 escritos")

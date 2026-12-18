@@ -149,6 +149,29 @@ const AMBIENTACION := {
 	# Valle Ceniza: melancólico pero en paz. Si Pan ejecuta a Kael, el valle se vuelve frío y callado.
 	"valle_ceniza": { "musica": "valle", "ambiente": "bosque", "tinte": Color(0.95, 0.9, 0.86), "particulas": "nieve",
 		"tinte_si": { "kael_ejecutado": Color(0.62, 0.62, 0.7) }, "musica_si": { "kael_ejecutado": "" } },
+	# El Cañón Helado: viento que corta y nieve de verdad, luz azulada
+	"canon_helado": { "musica": "paramo", "ambiente": "viento", "tinte": Color(0.84, 0.9, 1.0), "particulas": "nieve" },
+	# La Fortaleza de Hierro: gris y frío, marcha militar y altavoces que dan órdenes. Al liberarla, la luz se entibia.
+	"fortaleza_hierro": { "musica": "fortaleza", "ambiente": "viento", "tinte": Color(0.78, 0.82, 0.92), "particulas": "nieve",
+		"tinte_si": { "fortaleza_liberada": Color(0.95, 0.92, 0.9) }, "musica_si": { "fortaleza_liberada": "valle" },
+		"anuncios_hasta": "fortaleza_liberada",
+		"anuncios": ["ALTAVOZ: TRABAJADOR. NO LEVANTE LA VISTA.", "ALTAVOZ: CUOTA DIARIA: CIENTO VEINTE PIEZAS. SIN EXCEPCIONES.",
+			"ALTAVOZ: HABLAR EN FILA ES INSUBORDINACIÓN.", "ALTAVOZ: LA LEY ES LA LEY. LA EJECUTORA LA CUMPLE.",
+			"ALTAVOZ: TOQUE DE QUEDA AL APAGARSE LOS FOCOS. LOS FOCOS NO SE APAGAN."] },
+	# Cúspide: la utopía robada. Cielo azul de verdad, aire limpio (sin ceniza), mármol y oro.
+	# Los altavoces dorados tocan música clásica y anuncios amables... hasta que Marcus cae.
+	"cuspide": { "musica": "cuspide", "ambiente": "viento", "tinte": Color(1.0, 0.98, 0.94),
+		"luces": { "farol": Color(1.0, 0.88, 0.55) }, "cada_luz": 1,
+		"musica_si": { "juego_terminado": "valle" },
+		"anuncios_hasta": "juego_terminado",
+		"anuncios": ["ALTAVOZ: Buenos días, Cúspide. El cielo de hoy: azul perfecto, cortesía del Benefactor.",
+			"ALTAVOZ: Recuerden: la gente de abajo eligió el barro. Ustedes eligieron la excelencia.",
+			"ALTAVOZ: El agua de la fuente es pura. Por favor, no la compartan.",
+			"ALTAVOZ: El ascensor de carga es solo para mercancía. Y para la mercancía de abajo.",
+			"ALTAVOZ: El Benefactor les desea un día sin preocupaciones."] },
+	# La Aguja del Alba: la sala del trono, dorada y silenciosa
+	"aguja_del_alba": { "musica": "", "ambiente": "viento", "tinte": Color(1.0, 0.94, 0.84),
+		"tinte_si": { "juego_terminado": Color(0.96, 0.96, 1.0) } },
 }
 
 # ---------------------------------------------------------------------------

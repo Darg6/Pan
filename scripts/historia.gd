@@ -31,6 +31,9 @@ extends Node
 ##
 ## Ciudad 3, Ciudad Neón (Silas, El Ilusionista): ver scripts/historia_neon.gd
 ## Ciudad 4, Valle Ceniza (Kael, El Escudo Roto) y la decisión de piedad: ver scripts/historia_valle.gd
+## Ciudad 5, Cañón Helado y Fortaleza de Hierro (Valera, La Ejecutora): ver scripts/historia_fortaleza.gd
+## Ciudad 6, Cúspide y la Aguja del Alba (Marcus, El Benefactor), el clímax y el post-juego:
+##   ver scripts/historia_cuspide.gd. Los finales A y B y los créditos: scripts/final.gd
 
 const REFUGIO := "res://escenas/mapas/refugio_cero.tscn"
 const SUPERFICIE := "res://escenas/mapas/superficie.tscn"
@@ -42,11 +45,57 @@ const PASO_SMOG := "res://escenas/mapas/paso_smog.tscn"
 const NEON := "res://escenas/mapas/ciudad_neon.tscn"
 const BOSQUE := "res://escenas/mapas/bosque_calcinado.tscn"
 const VALLE := "res://escenas/mapas/valle_ceniza.tscn"
+const CANON := "res://escenas/mapas/canon_helado.tscn"
+const FORTALEZA := "res://escenas/mapas/fortaleza_hierro.tscn"
+const CUSPIDE := "res://escenas/mapas/cuspide.tscn"
+const AGUJA := "res://escenas/mapas/aguja_del_alba.tscn"
 const T := 16.0  # tamaño de un tile en píxeles
 
 var mapa: Node = null  # el mapa actual (scripts/mapa.gd)
 var neon = preload("res://scripts/historia_neon.gd").new(self)    # Ciudad 3
 var valle = preload("res://scripts/historia_valle.gd").new(self)  # Ciudad 4
+var fortaleza = preload("res://scripts/historia_fortaleza.gd").new(self)  # Ciudad 5
+var cuspide = preload("res://scripts/historia_cuspide.gd").new(self)  # Ciudad 6 y el final
+
+
+## Lo llama la Fortaleza de Hierro cuando Pan usa el ascensor de carga (ya con el pase de Valera).
+func subir_a_cuspide() -> void:
+	await cuspide.subir()
+
+
+## Muestra una ilustración grande (arte/cinematica/<nombre>.png) sobre el mapa mientras se dice un diálogo.
+func mostrar_imagen(nombre_imagen: String, id_dialogo) -> void:
+	var hud: CanvasLayer = mapa.hud
+	var raiz := Control.new()
+	raiz.name = "Ilustracion"
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fondo := ColorRect.new()
+	fondo.color = Color(0, 0, 0, 1)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(fondo)
+	var img := TextureRect.new()
+	img.texture = Juego.textura("res://arte/cinematica/%s.png" % nombre_imagen)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	img.set_anchors_preset(Control.PRESET_FULL_RECT)
+	img.offset_top = -30.0     # sube un poco la imagen para que la caja de diálogo no tape lo importante
+	img.offset_bottom = -30.0
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(img)
+	hud.add_child(raiz)
+	hud.move_child(raiz, hud.transicion.get_index())   # debajo del fundido; el diálogo queda encima
+	raiz.modulate.a = 0.0
+	var t := raiz.create_tween()
+	t.tween_property(raiz, "modulate:a", 1.0, 0.8)
+	await t.finished
+	await decir(id_dialogo)
+	t = raiz.create_tween()
+	t.tween_property(raiz, "modulate:a", 0.0, 0.8)
+	await t.finished
+	raiz.queue_free()
 
 
 func decir(id) -> void:
@@ -141,6 +190,10 @@ func al_entrar_mapa(m: Node) -> void:
 			await neon.al_entrar_mapa(m.nombre_mapa)
 		"bosque_calcinado", "valle_ceniza":
 			await valle.al_entrar_mapa(m.nombre_mapa)
+		"canon_helado", "fortaleza_hierro":
+			await fortaleza.al_entrar_mapa(m.nombre_mapa)
+		"cuspide", "aguja_del_alba":
+			await cuspide.al_entrar_mapa(m.nombre_mapa)
 
 
 func _despues_de_combate(r: Dictionary) -> void:
@@ -192,8 +245,13 @@ func _despues_de_combate(r: Dictionary) -> void:
 			if resultado == "victoria":
 				await _victoria_vesper()
 		_:
-			if not await neon.despues_de_combate(r.get("evento", ""), resultado):
-				await valle.despues_de_combate(r.get("evento", ""), resultado)
+			if await neon.despues_de_combate(r.get("evento", ""), resultado):
+				return
+			if await valle.despues_de_combate(r.get("evento", ""), resultado):
+				return
+			if await fortaleza.despues_de_combate(r.get("evento", ""), resultado):
+				return
+			await cuspide.despues_de_combate(r.get("evento", ""), resultado)
 
 
 func _recluta_aparece() -> void:
@@ -522,6 +580,10 @@ func ejecutar(evento: String, nodo: Node = null) -> void:
 			if await neon.ejecutar(evento, nodo):
 				return
 			if await valle.ejecutar(evento, nodo):
+				return
+			if await fortaleza.ejecutar(evento, nodo):
+				return
+			if await cuspide.ejecutar(evento, nodo):
 				return
 			push_warning("Evento sin programar: " + evento)
 

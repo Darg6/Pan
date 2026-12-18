@@ -196,12 +196,71 @@ Cabañas de madera, un invernadero, la olla común y un monumento a los caídos.
     violencia), te llevas su botín por la fuerza y el valle se vuelve frío y callado. Tienes
     que encontrar solo lo que Kael escondía (3 pistas).
   - La decisión se guarda (`kael_perdonado` o `kael_ejecutado`) para los finales del juego.
-- El camino del norte (la Fortaleza de Hierro) llegará en una próxima versión.
+- Después de decidir, el camino del norte sube al Cañón Helado.
+
+## Camino: el Cañón Helado
+
+Viento que corta, nieve de verdad y lagunas congeladas. **Bandidos de Valera** roban a los que
+escapan: uno te embosca desde detrás de un pino y una bandida te reta en el lago (pelea opcional
+con buen botín). Mateo, un camionero que escapó, te cuenta cómo es adentro. Al norte, el portón
+mecanizado: Pan entra escondido detrás del camión de suministros (después, por el desagüe).
+
+## Ciudad 5: Fortaleza de Hierro (Valera, La Ejecutora)
+
+Una fábrica-cuartel bajo **ley marcial**: los trabajadores no hablan ni levantan la vista, los
+altavoces dan órdenes y **dos focos barren el patio**. Si te alumbran, un francotirador dispara de
+advertencia (tu carta del frente pierde vida) y vuelves a la entrada del patio.
+- *El inhibidor de Ilse*: junta 3 bobinas de cobre (un trabajador del taller, las perreras y el
+  patio de entrada). La doctora arma el **Inhibidor de Señal**: el Destino Letal tarda un turno más.
+- *La ración de Ari*: dale una Piña en lata al niño y te enseña el **ángulo ciego** de los focos
+  (alumbran menos). Remy vende contrabando por el ducto de la lavandería; Ilse te deja dormir.
+- **Jefe: Valera**, con dos guardias antes. **Ley Marcial**: las curas de más del 50% se pierden
+  (un francotirador las revienta) y a veces disparan a tu carta. Cazador Camuflado que **carga un
+  golpe** (revélalo con fuego o ráfagas), Aves Negras, Enjambre Mecánico (**Desmantelar**: destruye
+  tu defensa) y el **Oráculo de Hueso** (**Destino Letal**: marca a tu carta y cae en 2 turnos si
+  no lo derrotas antes).
+- Al ganar: los francotiradores bajan los rifles, los trabajadores levantan la vista (+10% de ataque)
+  y se abre el ascensor de carga hacia Cúspide.
+
+## Ciudad 6: Cúspide (Marcus, El Benefactor)
+
+Arriba de las nubes: **cielo azul de verdad**, mármol, oro y agua pura. La utopía que Marcus les
+robó a Darg y Eve. La élite vive feliz, escucha violines y mira a Pan con asco ("un salvaje
+ensuciando el mármol"). La **fuente** de la plaza es gratis para descansar; la Boutique del Alba
+vende Curas 80%.
+- *El jardín de Eve*: Olmo, el viejo jardinero de tus padres, te pide la caja de semillas de Eve
+  (rincón sureste del jardín). Te da 2 Curas 80% y un Potenciador 70%, y te cuenta los puntos
+  débiles del **Heraldo del Alba**.
+- Dos **Guardias del Alba** cuidan la Aguja. La puerta se abre con los **Códigos de la Capital**
+  de Kael (o por el pasaje de servicio que conoce Olmo).
+- **Jefe final: Marcus** en la Aguja del Alba. Te ofrece ser su heredero. Pelea con
+  **Manipulación Genética** (una vez cura por completo a una bestia sin gastar su turno), el
+  **Lobo de Ceniza** (humo: tus criaturas fallan más hasta derrotarlo), la **Gárgola de Asfalto**
+  (**el Candado**: mientras está en el campo, tus curas no llegan; se vuelve de piedra), el
+  **Demonio de Vapor** (se cura cada turno, inmune al veneno) y el **Heraldo del Alba** (al entrar
+  limpia al equipo de Marcus y **duplica su ataque**; su **Luz Purificadora** hiere también a las
+  cartas de la banca; bajo 20% de vida entra en **Frenesí** y ataca dos veces).
+- **El clímax**: Marcus de rodillas, su último discurso, el golpe final (pantalla en blanco) y...
+
+## Los finales y el post-juego
+
+Todo depende de lo que hiciste con Kael en Valle Ceniza (`escenas/final.tscn`, `scripts/final.gd`):
+- **Final A, "El Nuevo Amanecer"** (si lo perdonaste): las caravanas de Kael, la gente y las
+  criaturas reconstruyendo juntas, la élite trabajando la tierra y un amanecer azul.
+  *"La venganza terminó. La humanidad comienza de nuevo."*
+- **Final B, "El Trono de Ceniza"** (si lo ejecutaste): el valle quemado, criaturas con armadura
+  patrullando, Pan en el trono de Marcus... y una puerta de prisión que se cierra.
+  *"La venganza terminó. El ciclo continúa."*
+
+Después vienen los **créditos** (se pueden saltar) y el **post-juego**: Pan vuelve a la fuente de
+Cúspide y puede seguir jugando para **completar la colección de las 24 criaturas**. En el
+**mirador** del noreste de Cúspide anidan las bestias de Marcus (solo después del final). La
+gente de Cúspide cambia lo que dice según el final.
 
 ## Menú de prueba (oculto)
 
 En el menú principal, **toca 5 veces el título "PAN"** (o pulsa la tecla **T**). Aparece el
-MODO PRUEBA: elige Ciudad 1, 2, 3 o 4 y empiezas ahí con un equipo armado, como si hubieras
+MODO PRUEBA: elige Ciudad 1 a 6 y empiezas ahí con un equipo armado, como si hubieras
 jugado lo anterior. **Tu partida guardada no se toca** (el modo prueba guarda aparte, en
 `user://partida_prueba.json`). Para volver a tu partida, cierra el juego y pulsa Continuar.
 
@@ -213,7 +272,10 @@ jugado lo anterior. **Tu partida guardada no se toca** (el modo prueba guarda ap
 | El menú principal            | `scripts/menu.gd` (fondo, botones y textos) |
 | Los textos y diálogos        | `datos/dialogos.json` |
 | Las imágenes de la intro     | `arte/cinematica/` (cada frase de la intro elige su imagen con `"imagen"` en `datos/dialogos.json`) |
-| Qué pasa en cada evento      | `scripts/historia.gd` (Ciudad 3: `historia_neon.gd`, Ciudad 4: `historia_valle.gd`) |
+| Qué pasa en cada evento      | `scripts/historia.gd` (Ciudad 3: `historia_neon.gd`, Ciudad 4: `historia_valle.gd`, Ciudad 5: `historia_fortaleza.gd`, Ciudad 6 y el final: `historia_cuspide.gd`) |
+| Los niveles de cada jefe     | `NIVELES_VALERA` en `scripts/historia_fortaleza.gd` y `NIVELES_MARCUS` en `scripts/historia_cuspide.gd` (y el `equipo` de cada pelea) |
+| Los finales y los créditos   | Diálogos `final_a` y `final_b` en `datos/dialogos.json`; mensaje y créditos en `scripts/final.gd` |
+| Los focos de la Fortaleza    | Nodos con `scripts/foco.gd` (ruta, rapidez y radio) |
 | Criaturas, ataques y stats   | `datos/criaturas.json` |
 | Los mapas                    | `escenas/mapas/*.tscn` (ábrelos y pinta con el editor de TileMap) |
 | El arte                      | `arte/` (reemplaza un PNG por el tuyo con el **mismo nombre y tamaño**) |
@@ -222,7 +284,7 @@ jugado lo anterior. **Tu partida guardada no se toca** (el modo prueba guarda ap
 | Música/clima de cada mapa    | `AMBIENTACION` al inicio de `scripts/mapa.gd` (música, viento, color de luz, ceniza) |
 | Duración de las tormentas    | `CLIMA_CALMA` y `CLIMA_TORMENTA` en `scripts/mapa.gd` (segundos) |
 | Precios y límites de objetos | `OBJETOS` al inicio de `scripts/juego.gd` |
-| Lo que vende cada tienda     | `SURTIDO` (Bastión), `SURTIDO_SUMIDERO`, `SURTIDO_NEON` y `SURTIDO_VALLE` en `scripts/tienda_ui.gd` |
+| Lo que vende cada tienda     | `SURTIDO` (Bastión), `SURTIDO_SUMIDERO`, `SURTIDO_NEON`, `SURTIDO_VALLE`, `SURTIDO_FORTALEZA` y `SURTIDO_CUSPIDE` en `scripts/tienda_ui.gd` |
 | El equipo del menú de prueba | `PRUEBA_EQUIPOS` y `preparar_prueba()` al final de `scripts/juego.gd` |
 | Los vecinos que caminan      | Nodos con `scripts/vecino.gd` (ruta, pausa, si tosen y lo que murmuran) |
 | Las construcciones grandes   | Nodos con `scripts/decorado.gd` en `Entidades` (imagen, choque, humo, animación) |
@@ -233,8 +295,8 @@ Para probar sin repetir la intro, pon `SALTAR_PROLOGO = true` en `scripts/juego.
 
 | Carpeta              | Qué contiene |
 |----------------------|--------------|
-| `escenas/`           | `menu.tscn` (menú principal), `intro.tscn`, `titulo.tscn`, `combate.tscn`, `pan.tscn` |
-| `escenas/mapas/`     | `refugio_cero.tscn`, `superficie.tscn`, `bastion_oxido.tscn`, `autopista.tscn`, `sumidero.tscn`, `paso_smog.tscn`, `ciudad_neon.tscn`, `bosque_calcinado.tscn` y `valle_ceniza.tscn` |
+| `escenas/`           | `menu.tscn` (menú principal), `intro.tscn`, `titulo.tscn`, `combate.tscn`, `pan.tscn`, `final.tscn` (finales y créditos) |
+| `escenas/mapas/`     | `refugio_cero.tscn`, `superficie.tscn`, `bastion_oxido.tscn`, `autopista.tscn`, `sumidero.tscn`, `paso_smog.tscn`, `ciudad_neon.tscn`, `bosque_calcinado.tscn`, `valle_ceniza.tscn`, `canon_helado.tscn`, `fortaleza_hierro.tscn`, `cuspide.tscn` y `aguja_del_alba.tscn` |
 | `escenas/ui/`        | HUD, caja de diálogo |
 | `scripts/`           | Código. `juego.gd` = estado (mochila, cartas, flags); `historia.gd` = la historia |
 | `datos/`             | `dialogos.json` y `criaturas.json` |
@@ -243,21 +305,35 @@ Para probar sin repetir la intro, pon `SALTAR_PROLOGO = true` en `scripts/juego.
 | `arte/personajes/`   | Pan y los personajes en el mapa y en combate |
 | `arte/retratos/`     | Caras que salen en los diálogos (48x48, también las de los 6 comandantes) |
 | `arte/conceptos/`    | Hojas de diseño de Pan, Darg y Eve (no se usan en el juego, son de referencia) |
-| `arte/cinematica/`   | Imágenes de la intro y los primeros planos de Pan (decisión de Kael) |
-| `arte/fondos/`       | Fondos de combate por capas (cielo, nubes, montañas, ruinas, suelo). Cada zona de encuentro elige el suyo con `fondo` (paramo, pastizal, chatarra, dunas, bastion, autopista, sumidero, laboratorio, smog, neon, casino, bosque, valle) |
+| `arte/cinematica/`   | Imágenes de la intro, los primeros planos de Pan (decisión de Kael), la llegada a Cúspide, el clímax y los dos finales |
+| `arte/fondos/`       | Fondos de combate por capas (cielo, nubes, montañas, ruinas, suelo). Cada zona de encuentro elige el suyo con `fondo` (paramo, pastizal, chatarra, dunas, bastion, autopista, sumidero, laboratorio, smog, neon, casino, bosque, valle, canon, fortaleza, cuspide, trono) |
 | `arte/efectos/`      | Sombra, chispa de golpe y polvo del combate |
 | `arte/shaders/`      | Shader de los luchadores (destello al recibir golpes y respiración) |
 | `arte/interfaz/`     | Paneles, botones y joystick |
 | `arte/objetos/`      | Mochila, cartas, collar, iconos de la tienda, etc. |
 | `arte/decorados/`    | Construcciones grandes (Bastión: trituradora, buque, grúa...; Sumidero: vagones, laboratorio, tanques, hongos...) |
 | `arte/fuentes/`      | Letras pixel |
-| `audio/musica/`      | Música (recuerdo = intro, paramo = exploración, combate, bastion = ciudad 1, sumidero = ciudad 2, neon = ciudad 3, valle = ciudad 4, jefe = comandantes, vesper / silas / kael = sus peleas) |
+| `audio/musica/`      | Música (recuerdo = intro, paramo = exploración, combate, bastion = ciudad 1, sumidero = ciudad 2, neon = ciudad 3, valle = ciudad 4, fortaleza = ciudad 5, cuspide = ciudad 6, jefe = comandantes, vesper / silas / kael / valera / marcus = sus peleas, final_a / final_b = los finales) |
 | `audio/ambiente/`    | Sonidos de fondo en bucle (viento, búnker, ciudad, tormenta, subterraneo, neon, bosque) |
 | `audio/sfx/`         | Efectos (golpes, captura, botones, voz de los diálogos...) |
-| `herramientas/`      | Scripts que generaron el arte y los mapas (solo para regenerarlos desde cero). El arte de Bastión está en `arte_bastion.py`, el del Sumidero en `arte_sumidero.py`, el de Neón en `arte_neon.py` y el del Valle en `arte_valle.py` |
+| `herramientas/`      | Scripts que generaron el arte y los mapas (solo para regenerarlos desde cero). El arte de Bastión está en `arte_bastion.py`, el del Sumidero en `arte_sumidero.py`, el de Neón en `arte_neon.py`, el del Valle en `arte_valle.py`, el de la Fortaleza en `arte_fortaleza.py` y el de Cúspide y los finales en `arte_cuspide.py`. En `herramientas/pruebas/` están los **recorridos automáticos** (ver abajo) |
 
 **Ojo:** si vuelves a correr las herramientas, sobrescriben el arte y los mapas. Si ya
 editaste algo a mano en Godot, no las uses.
+
+## Recorridos automáticos (para revisar que nada se rompa)
+
+Un bot juega partes de la historia solo (avanza diálogos, contesta preguntas y pelea) y revisa
+que todo funcione: banderas, misiones, que no quede la pantalla en negro ni se trabe. Desde la
+carpeta del proyecto:
+
+    godot --headless --path . res://herramientas/pruebas/recorrido.tscn -- fortaleza
+
+Recorridos: `valle`, `fortaleza`, `fortaleza_ejecutado`, `guardado_viejo_valle`, `valera_sin_ayuda`
+(equilibrio), `cuspide` (Ciudad 6, Marcus, final A y post-juego), `cuspide_ejecutado` (final B),
+`puerta_sin_codigos`, `postjuego`, `cuspide_todo`, `marcus_sin_ayuda` (equilibrio) y `fotos`,
+`fotos_cuspide`, `fotos_final` (sin `--headless`: guardan capturas). Termina con
+`RECORRIDO OK` o con la lista de `FALLA:`.
 
 ## Créditos
 

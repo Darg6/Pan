@@ -1,5 +1,5 @@
 {
-	"_ayuda": "Para agregar una criatura, copia un bloque dentro de 'criaturas', cambia su id (ej. 'oso_de_escoria') y sus valores. Tipos (escribelos sin tilde): feral, toxico, termico, fluido, chatarra, energia, sombra, terrestre, sonico. 'debil_a' recibe x2, 'resiste' recibe x0.5, 'inmune' recibe x0. 'ia' puede ser 'agresivo', 'evasivo' o 'tanque'. 'valor' es lo que pagan por la carta en el Mercado de Bestias y 'parte' lo que suelta al derrotarla. Efectos de movimientos: infectar, quemar, cegar, lodo, drenar, anular, evasion_arriba, defensa_arriba, defensa_abajo, paralizar, bajo_tierra, confundir. Pasivas: sin_infeccion, estatica, membrana, simbiosis, camuflaje, abrumado, reflejo (devuelve el 30% de los golpes de cuerpo), justicia_ciega (nunca falla e ignora evasión y defensa). La imagen de cada criatura está en arte/criaturas/<id>.png (64x64, mirando a la derecha). 'precision' (opcional) va de 0 a 1.",
+	"_ayuda": "Para agregar una criatura, copia un bloque dentro de 'criaturas', cambia su id (ej. 'oso_de_escoria') y sus valores. Tipos (escribelos sin tilde): feral, toxico, termico, fluido, chatarra, energia, sombra, terrestre, sonico. 'debil_a' recibe x2, 'resiste' recibe x0.5, 'inmune' recibe x0. 'ia' puede ser 'agresivo', 'evasivo' o 'tanque'. 'valor' es lo que pagan por la carta en el Mercado de Bestias y 'parte' lo que suelta al derrotarla. Efectos de movimientos: infectar, quemar, cegar, lodo, drenar, anular, evasion_arriba, defensa_arriba, defensa_abajo, paralizar, bajo_tierra, confundir, destino, invulnerable, purificar (Destino Letal), desmantelar (destruye la defensa). Pasivas: sin_infeccion, estatica, membrana, simbiosis, camuflaje, abrumado, reflejo (devuelve el 30% de los golpes de cuerpo), justicia_ciega (nunca falla e ignora evasión y defensa), oraculo (su Destino Letal marca a tu carta: si no lo derrotas a tiempo, tu carta cae). La imagen de cada criatura está en arte/criaturas/<id>.png (64x64, mirando a la derecha). 'precision' (opcional) va de 0 a 1.",
 	"carta_inicial": "",
 	"criaturas": {
 		"bestia_blanca": {
@@ -341,6 +341,17 @@
 							"poder": 8,
 							"tipo": "chatarra",
 							"efecto": "defensa_abajo"
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 6,
+							"nombre": "Desmantelar",
+							"poder": 0,
+							"tipo": "chatarra",
+							"efecto": "desmantelar"
 						}
 					]
 				}
@@ -1183,6 +1194,320 @@
 					]
 				}
 			]
+		},
+		"oraculo_de_hueso": {
+			"nombre": "Oráculo de Hueso",
+			"descripcion": "Un cráneo que flota con un solo ojo violeta. Dicen que ve cómo vas a caer antes de que pase.",
+			"tipo": "sombra",
+			"debil_a": [
+				"sonico",
+				"energia"
+			],
+			"resiste": [
+				"toxico",
+				"feral"
+			],
+			"hp": 72,
+			"ataque": 50,
+			"defensa": 38,
+			"velocidad": 64,
+			"evasion": 0.1,
+			"facilidad_captura": 0.45,
+			"ia": "agresivo",
+			"color": "#d8d0bc",
+			"movimientos": [
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Mirada Ósea",
+							"poder": 18,
+							"tipo": "sombra",
+							"golpes": 1
+						},
+						{
+							"desde_nivel": 4,
+							"nombre": "Sentencia Ósea",
+							"poder": 28,
+							"tipo": "sombra",
+							"golpes": 1
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Destino Letal",
+							"poder": 0,
+							"tipo": "sombra",
+							"efecto": "destino"
+						}
+					]
+				}
+			],
+			"valor": 90,
+			"parte": {
+				"id": "hueso_runico",
+				"nombre": "Hueso Rúnico",
+				"precio": 28
+			},
+			"inmune": [],
+			"pasiva": "oraculo"
+		},
+		"eco_cristalino": {
+			"nombre": "Eco Cristalino",
+			"descripcion": "Un humanoide con brazos de cuarzo que vive en las grietas de Cúspide. Devuelve los ataques de energía, sonido y sombra como un espejo, pero un golpe de cuerpo lo agrieta.",
+			"tipo": "terrestre",
+			"debil_a": [
+				"fluido",
+				"sonico",
+				"feral"
+			],
+			"resiste": [
+				"chatarra"
+			],
+			"inmune": [
+				"energia"
+			],
+			"pasiva": "espejo",
+			"hp": 85,
+			"ataque": 48,
+			"defensa": 62,
+			"velocidad": 46,
+			"evasion": 0.05,
+			"facilidad_captura": 0.4,
+			"ia": "tanque",
+			"color": "#bfe6f0",
+			"movimientos": [
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Esquirla de Cuarzo",
+							"poder": 20,
+							"tipo": "terrestre",
+							"golpes": 1
+						},
+						{
+							"desde_nivel": 4,
+							"nombre": "Lanza de Cuarzo",
+							"poder": 30,
+							"tipo": "terrestre",
+							"golpes": 1
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Destello Prismático",
+							"poder": 14,
+							"tipo": "energia",
+							"golpes": 1,
+							"efecto": "cegar"
+						}
+					]
+				}
+			],
+			"valor": 85,
+			"parte": {
+				"id": "cuarzo_eco",
+				"nombre": "Cuarzo de Eco",
+				"precio": 26
+			}
+		},
+		"gargola_de_asfalto": {
+			"nombre": "Gárgola de Asfalto",
+			"descripcion": "Criatura alada y pesada hecha de asfalto fundido. Puede volverse de piedra un turno entero. El ácido y el sonido la agrietan.",
+			"tipo": "terrestre",
+			"debil_a": [
+				"fluido",
+				"sonico",
+				"toxico"
+			],
+			"resiste": [
+				"chatarra",
+				"feral"
+			],
+			"inmune": [
+				"energia"
+			],
+			"pasiva": "candado",
+			"hp": 120,
+			"ataque": 52,
+			"defensa": 80,
+			"velocidad": 24,
+			"evasion": 0.0,
+			"facilidad_captura": 0.3,
+			"ia": "tanque",
+			"color": "#4a4a52",
+			"movimientos": [
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Garra de Asfalto",
+							"poder": 22,
+							"tipo": "terrestre",
+							"golpes": 1
+						},
+						{
+							"desde_nivel": 4,
+							"nombre": "Derrumbe de Asfalto",
+							"poder": 32,
+							"tipo": "terrestre",
+							"golpes": 1
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Piel de Piedra",
+							"poder": 0,
+							"tipo": "terrestre",
+							"golpes": 1,
+							"efecto": "invulnerable"
+						}
+					]
+				}
+			],
+			"valor": 95,
+			"parte": {
+				"id": "escama_asfalto",
+				"nombre": "Escama de Asfalto",
+				"precio": 28
+			}
+		},
+		"demonio_de_vapor": {
+			"nombre": "Demonio de Vapor",
+			"descripcion": "Un demonio de calderas y tuberías que respira vapor hirviendo. Se cura solo con su propio calor y ningún veneno lo toca. El agua y la tierra lo apagan.",
+			"tipo": "termico",
+			"debil_a": [
+				"fluido",
+				"terrestre"
+			],
+			"resiste": [
+				"termico",
+				"energia"
+			],
+			"inmune": [
+				"toxico"
+			],
+			"pasiva": "vapor",
+			"hp": 95,
+			"ataque": 60,
+			"defensa": 50,
+			"velocidad": 58,
+			"evasion": 0.05,
+			"facilidad_captura": 0.3,
+			"ia": "agresivo",
+			"color": "#c8643a",
+			"movimientos": [
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Chorro de Vapor",
+							"poder": 22,
+							"tipo": "termico",
+							"golpes": 1,
+							"efecto": "quemar"
+						},
+						{
+							"desde_nivel": 4,
+							"nombre": "Géiser Hirviente",
+							"poder": 32,
+							"tipo": "termico",
+							"golpes": 1,
+							"efecto": "quemar"
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Abrazo de Vapor",
+							"poder": 20,
+							"tipo": "termico",
+							"golpes": 1,
+							"efecto": "drenar"
+						}
+					]
+				}
+			],
+			"valor": 100,
+			"parte": {
+				"id": "valvula_vapor",
+				"nombre": "Válvula de Vapor",
+				"precio": 30
+			}
+		},
+		"heraldo_del_alba": {
+			"nombre": "Heraldo del Alba",
+			"descripcion": "Un ser dorado, imponente, creado para purificar la tierra. Marcus lo convirtió en su dios. Su perfección es frágil: la infección y la tierra lo quiebran.",
+			"tipo": "energia",
+			"debil_a": [
+				"terrestre",
+				"chatarra",
+				"toxico"
+			],
+			"resiste": [
+				"sonico",
+				"energia"
+			],
+			"inmune": [],
+			"pasiva": "heraldo",
+			"hp": 130,
+			"ataque": 64,
+			"defensa": 60,
+			"velocidad": 66,
+			"evasion": 0.05,
+			"facilidad_captura": 0.15,
+			"ia": "agresivo",
+			"color": "#f0c84a",
+			"movimientos": [
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Rayo del Alba",
+							"poder": 24,
+							"tipo": "energia",
+							"golpes": 1
+						},
+						{
+							"desde_nivel": 4,
+							"nombre": "Juicio del Alba",
+							"poder": 34,
+							"tipo": "energia",
+							"golpes": 1
+						}
+					]
+				},
+				{
+					"versiones": [
+						{
+							"desde_nivel": 1,
+							"nombre": "Luz Purificadora",
+							"poder": 26,
+							"tipo": "energia",
+							"golpes": 1,
+							"efecto": "purificar"
+						}
+					]
+				}
+			],
+			"valor": 200,
+			"parte": {
+				"id": "pluma_dorada",
+				"nombre": "Pluma Dorada",
+				"precio": 60
+			}
 		}
 	}
 }

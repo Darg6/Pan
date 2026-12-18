@@ -18,6 +18,8 @@ extends Node2D
 @export var fondo := "pastizal"
 ## Criaturas que salen durante una tormenta de óxido (si está vacío, las de siempre)
 @export var criaturas_tormenta: Array = []
+## Si no está vacío, la zona solo tiene criaturas cuando esta bandera está activa (ej. el post-juego)
+@export var solo_si := ""
 
 
 func _ready() -> void:
@@ -26,6 +28,8 @@ func _ready() -> void:
 
 
 func contiene(punto_global: Vector2) -> bool:
+	if solo_si != "" and not Juego.flag(solo_si):
+		return false
 	return Rect2(global_position, tamano).has_point(punto_global)
 
 

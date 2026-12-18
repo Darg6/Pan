@@ -258,7 +258,7 @@ func _empezar_de_cero() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Menú de prueba (oculto): saltar a la Ciudad 1, 2, 3 o 4 con un equipo armado
+# Menú de prueba (oculto): saltar a la Ciudad 1, 2, 3, 4 o 5 con un equipo armado
 # ---------------------------------------------------------------------------
 func _toque_titulo(event: InputEvent) -> void:
 	var toque: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
@@ -286,19 +286,20 @@ func _armar_prueba() -> void:
 	_prueba.set_anchors_preset(Control.PRESET_CENTER)
 	_prueba.offset_left = -130
 	_prueba.offset_right = 130
-	_prueba.offset_top = -100
-	_prueba.offset_bottom = 100
+	_prueba.offset_top = -128
+	_prueba.offset_bottom = 128
 	_prueba.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prueba.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_prueba)
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 4)
+	caja.add_theme_constant_override("separation", 3)
 	_prueba.add_child(caja)
 	var texto := Label.new()
 	texto.text = "MODO PRUEBA\nTu partida guardada no se toca."
 	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(texto)
-	var nombres := ["Ciudad 1: Bastión de Óxido", "Ciudad 2: El Sumidero", "Ciudad 3: Ciudad Neón", "Ciudad 4: Valle Ceniza"]
+	var nombres := ["Ciudad 1: Bastión de Óxido", "Ciudad 2: El Sumidero", "Ciudad 3: Ciudad Neón", "Ciudad 4: Valle Ceniza",
+		"Ciudad 5: Fortaleza de Hierro", "Ciudad 6: Cúspide"]
 	for i in nombres.size():
 		var b := Button.new()
 		b.text = nombres[i]
