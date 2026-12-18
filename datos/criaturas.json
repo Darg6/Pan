@@ -680,7 +680,7 @@
 		},
 		"burbuja_toxica": {
 			"nombre": "Burbuja Tóxica",
-			"descripcion": "Ser gelatinoso del lodo. Absorbe los golpes físicos: si la golpeas con el cuerpo, revienta y te paraliza con ácido.",
+			"descripcion": "Ser gelatinoso del lodo. Absorbe los golpes físicos: si la golpeas con el cuerpo, puede reventar y paralizarte con ácido.",
 			"tipo": "toxico",
 			"debil_a": [
 				"termico",
@@ -803,7 +803,7 @@
 		},
 		"guardian_de_flora": {
 			"nombre": "Guardián de Flora",
-			"descripcion": "Humanoide simbiótico cubierto de plantas. Drena la vida del rival para curarse, y si lo derrota, se cura por completo. Sus plantas se pudren con el fuego y la contaminación.",
+			"descripcion": "Humanoide simbiótico cubierto de plantas. Drena la vida del rival para curarse, y si lo derrota, recupera la mitad de su vida. Sus plantas se pudren con el fuego y la contaminación.",
 			"tipo": "toxico",
 			"debil_a": [
 				"termico",

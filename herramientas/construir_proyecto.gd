@@ -103,6 +103,13 @@ func _ready() -> void:
 		print("Ciudad 6 construida.")
 		get_tree().quit()
 		return
+	# Solo algunos mapas, por nombre (no toca los demás):
+	#   godot --headless --path . res://herramientas/construir_proyecto.tscn -- mapas=superficie,autopista
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("mapas="):
+			_construir_solo(arg.trim_prefix("mapas=").split(","))
+			get_tree().quit()
+			return
 	var ts_ext := _crear_tileset("exterior", ["pasto_1", "pasto_2", "duna_1", "duna_2", "chatarral_1", "chatarral_2", "ceniza_1", "ceniza_2"])
 	var ts_int := _crear_tileset("interior", [])
 	var ts_sub := _crear_tileset("subterraneo", ["hongos_1", "hongos_2", "gas_1", "gas_2", "oscuro_1", "oscuro_2"], ["charco"])
@@ -122,6 +129,32 @@ func _ready() -> void:
 	_construir_ciudad6()
 	print("Proyecto construido.")
 	get_tree().quit()
+
+
+func _construir_solo(nombres: PackedStringArray) -> void:
+	var ts_ext := func() -> TileSet: return _crear_tileset("exterior", ["pasto_1", "pasto_2", "duna_1", "duna_2", "chatarral_1", "chatarral_2", "ceniza_1", "ceniza_2"])
+	var ts_neon := func() -> TileSet: return _crear_tileset("neon", ["smog_1", "smog_2", "alfombra_1", "alfombra_2"])
+	var ts_ceniza := func() -> TileSet: return _crear_tileset("ceniza", ["hierba_1", "hierba_2"])
+	var ts_hierro := func() -> TileSet: return _crear_tileset("hierro", ["nieve_alta_1", "nieve_alta_2", "perrera_1", "perrera_2"])
+	var ts_marmol := func() -> TileSet: return _crear_tileset("marmol", ["salvaje_1", "salvaje_2"])
+	for n in nombres:
+		match n:
+			"superficie": _crear_superficie(ts_ext.call())
+			"bastion_oxido": _crear_bastion(ts_ext.call())
+			"autopista": _crear_autopista(ts_ext.call())
+			"sumidero": _crear_sumidero(_crear_tileset("subterraneo", ["hongos_1", "hongos_2", "gas_1", "gas_2", "oscuro_1", "oscuro_2"], ["charco"]))
+			"paso_smog": _crear_paso_smog(ts_neon.call())
+			"ciudad_neon": _crear_ciudad_neon(ts_neon.call())
+			"bosque_calcinado": _crear_bosque(ts_ceniza.call())
+			"valle_ceniza": _crear_valle(ts_ceniza.call())
+			"canon_helado": _crear_canon(ts_hierro.call())
+			"fortaleza_hierro": _crear_fortaleza(ts_hierro.call())
+			"cuspide": _crear_cuspide(ts_marmol.call())
+			"aguja_del_alba": _crear_aguja(ts_marmol.call())
+			_:
+				push_error("Mapa desconocido: " + n)
+				continue
+		print("Mapa construido: ", n)
 
 
 # ---------------------------------------------------------------------------

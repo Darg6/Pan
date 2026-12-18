@@ -405,7 +405,7 @@ func crear_luchador(id: String, nivel: int, hp_actual: int = -1) -> Dictionary:
 		"confundido": 0,        # turnos confundido (eco del Espectro Sónico, ilusiones de Silas): puede lastimarse solo
 		"esquivas_iniciales": 0,  # primeros ataques que esquiva casi seguro (la Bestia Blanca de Silas)
 		"represalia": 0.0,      # probabilidad de paralizar a quien la golpea (la Bailarina de Silas)
-		"bloquea_curas": 0.0,   # probabilidad de impedir que Pan cure (los Humanoides de Kael)
+		"bloquea_curas": 0.0,   # probabilidad de impedir que Pan cure (el Humanoide de Kael)
 	}
 
 
@@ -946,7 +946,7 @@ const PRUEBA_BANDERAS := [
 ]
 const PRUEBA_EQUIPOS := [
 	[["gato_mutado", 2], ["oso_de_escoria", 1]],
-	[["gato_mutado", 4], ["oso_de_escoria", 2], ["aves_negras", 2], ["enjambre_mecanico", 1]],
+	[["gato_mutado", 4], ["oso_de_escoria", 2], ["aves_negras", 2], ["enjambre_mecanico", 1], ["lobo_de_ceniza", 2]],
 	[["gato_mutado", 8], ["espectro_sonico", 2], ["lobo_de_ceniza", 4], ["gusano_devorador", 4], ["burbuja_toxica", 2], ["bestia_blanca", 2]],
 	[["gato_mutado", 16], ["espectro_sonico", 8], ["lobo_de_ceniza", 8], ["gusano_devorador", 8], ["bailarina_electrica", 4], ["caballero_de_neon", 4]],
 	[["gato_mutado", 32], ["espectro_sonico", 16], ["lobo_de_ceniza", 16], ["gusano_devorador", 16], ["bailarina_electrica", 8], ["caballero_de_neon", 8]],

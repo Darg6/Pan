@@ -615,3 +615,126 @@ func rictus_sin_ayuda() -> void:
 	print("   Rictus sin ayuda: el bot gana %d de %d" % [ganadas, veces])
 	for msj in r.bot.mensajes.slice(0, 80):
 		print("     | ", msj)
+
+
+## Equilibrio de TODOS los jefes y guardias: cada pelea varias veces (VECES, por defecto 4) con el equipo
+## de prueba de esa parte del juego (PRUEBA_EQUIPOS) y SIN ayuda. JEFES=rictus,vesper limita la lista.
+func jefes() -> void:
+	var H = Historia
+	var M := "res://escenas/mapas/"
+	# [nombre, ciudad del menú de prueba, mapa, entrada, pelea, banderas que se borran, banderas que se ponen]
+	var lista := [
+		["recluta", 0, M + "superficie.tscn", "Escotilla", H._pelear_con_recluta, ["recluta_derrotado"], []],
+		["guardia_1", 1, M + "bastion_oxido.tscn", "Puerta", H._guardia.bind("guardia_1"), [], ["bastion_visitado"]],
+		["guardia_2", 1, M + "bastion_oxido.tscn", "Puerta", H._guardia.bind("guardia_2"), [], ["bastion_visitado"]],
+		["rictus", 1, M + "bastion_oxido.tscn", "Puerta", H._pelear_con_rictus, [], ["bastion_visitado"]],
+		["cazador", 2, M + "autopista.tscn", "Oeste", H._cazador.bind(false), ["cazador_derrotado"], []],
+		["guardia_lab_1", 2, M + "sumidero.tscn", "Escalera", H._guardia_lab.bind("guardia_lab_1"), [], ["sumidero_visitado"]],
+		["guardia_lab_2", 2, M + "sumidero.tscn", "Escalera", H._guardia_lab.bind("guardia_lab_2"), [], ["sumidero_visitado"]],
+		["vesper", 2, M + "sumidero.tscn", "Escalera", H._pelear_con_vesper, [], ["sumidero_visitado"]],
+		["patrullero", 3, M + "paso_smog.tscn", "Oeste", H.neon._patrullero, ["patrullero_derrotado"], []],
+		["guardia_neon_1", 3, M + "ciudad_neon.tscn", "Sur", H.neon._guardia_neon.bind("guardia_neon_1"), [], ["neon_visitado"]],
+		["guardia_neon_2", 3, M + "ciudad_neon.tscn", "Sur", H.neon._guardia_neon.bind("guardia_neon_2"), [], ["neon_visitado"]],
+		["silas", 3, M + "ciudad_neon.tscn", "Sur", H.neon._pelear_con_silas, [], ["neon_visitado"]],
+		["recaudador", 4, M + "bosque_calcinado.tscn", "Oeste", H.valle._recaudador, ["recaudador_derrotado"], []],
+		["kael", 4, M + "valle_ceniza.tscn", "Sur", H.valle._pelear_con_kael, [], []],
+		["bandido", 5, M + "canon_helado.tscn", "Sur", H.fortaleza._bandido.bind(false), [], []],
+		["bandida", 5, M + "canon_helado.tscn", "Sur", H.fortaleza._bandida, [], []],
+		["guardia_hierro_1", 5, M + "fortaleza_hierro.tscn", "Patio", H.fortaleza._guardia.bind("guardia_hierro_1"), [], ["fortaleza_visitada", "convoy_visto"]],
+		["guardia_hierro_2", 5, M + "fortaleza_hierro.tscn", "Patio", H.fortaleza._guardia.bind("guardia_hierro_2"), [], ["fortaleza_visitada", "convoy_visto"]],
+		["valera", 5, M + "fortaleza_hierro.tscn", "Comandancia", H.fortaleza.pelear_con_valera, [], ["fortaleza_visitada", "convoy_visto"]],
+		["guardia_alba_1", 6, CUSPIDE, "Fuente", H.cuspide._guardia.bind("guardia_alba_1"), [], ["cuspide_visitada"]],
+		["guardia_alba_2", 6, CUSPIDE, "Fuente", H.cuspide._guardia.bind("guardia_alba_2"), [], ["cuspide_visitada"]],
+		["marcus", 6, AGUJA, "Trono", H.cuspide.pelear_con_marcus, [], ["cuspide_visitada", "aguja_visitada", "marcus_hablo"]],
+	]
+	var solo: Array = OS.get_environment("JEFES").split(",", false)
+	var veces := int(OS.get_environment("VECES")) if OS.get_environment("VECES") != "" else 4
+	Engine.set_meta("sin_focos", true)
+	var resumen: Array[String] = []
+	for j in lista:
+		if not solo.is_empty() and not j[0] in solo:
+			continue
+		var ganadas := 0
+		for n in veces:
+			if j[1] == 0:   # el prólogo: solo el Gato recién atrapado
+				Juego.preparar_prueba(1)
+				await r.quieto()
+				Juego.mochila = []
+				Juego.agregar_carta("gato_mutado")
+				Juego.flags.erase("recluta_derrotado")
+				Juego.bonus_ataque = 0.0
+			else:
+				Juego.preparar_prueba(j[1])
+				await r.quieto()
+			if j[0] == "rictus":   # lo que dicen en Bastión: "si consigues una Bailarina, ese Titán va a temblar"
+				for k in 2:
+					Juego.agregar_carta("bailarina_electrica")
+			for f in j[5]:
+				Juego.flags.erase(f)
+			for f in j[6]:
+				Juego.flags[f] = true
+			Juego.tormenta = false
+			Juego.dormir()
+			var m = await r.ir(j[2], j[3])
+			r.bot.ultimo_resultado = ""
+			m.correr(j[4])
+			await r.get_tree().process_frame
+			await r.quieto()
+			if r.bot.ultimo_resultado == "victoria":
+				ganadas += 1
+			elif r.bot.ultimo_resultado == "":
+				r.revisar(false, "%s: no hubo combate" % j[0])
+		var linea := "%-16s gana %d de %d" % [j[0], ganadas, veces]
+		resumen.append(linea)
+		print("   >> ", linea)
+	Engine.remove_meta("sin_focos")
+	print("   ===== RESUMEN =====")
+	for l in resumen:
+		print("   ", l)
+
+
+## Foto de cada mapa ENTERO (cámara alejada, sin HUD), para ver qué partes quedaron vacías.
+## Correr SIN --headless (xvfb-run). Se guardan en user://fotos/mapa_<nombre>.png
+func mapas_enteros() -> void:
+	Engine.time_scale = 1.0
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	Engine.set_meta("sin_focos", true)
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/fotos")
+	for ruta in Juego.MAPAS:
+		var nombre: String = ruta.get_file().get_basename()
+		if OS.get_environment("MAPAS") != "" and not nombre in OS.get_environment("MAPAS").split(","):
+			continue
+		var m = await r.ir(ruta, "")
+		if m == null:
+			continue
+		var usado: Rect2i = m.suelo.get_used_rect()
+		var tam := Vector2(usado.size) * 16.0
+		var vista: Vector2 = r.get_viewport().get_visible_rect().size
+		var cam: Camera2D = m.pan.get_node("Camara")
+		cam.limit_left = -100000; cam.limit_top = -100000; cam.limit_right = 100000; cam.limit_bottom = 100000
+		cam.position_smoothing_enabled = false
+		cam.zoom = Vector2.ONE
+		cam.top_level = true
+		cam.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+		m.hud.visible = false
+		for c in cam.get_children():
+			if c is CanvasItem:
+				c.visible = false
+		var origen := Vector2(usado.position) * 16.0
+		var y := 0.0
+		var fila := 0
+		while y < tam.y:
+			var x := 0.0
+			var col := 0
+			while x < tam.x:
+				cam.global_position = origen + Vector2(x, y)
+				await _esperar(0.35)
+				var img: Image = r.get_viewport().get_texture().get_image()
+				img.save_png(OS.get_user_data_dir() + "/fotos/mapa_%s_%d_%d.png" % [nombre, fila, col])
+				x += vista.x
+				col += 1
+			y += vista.y
+			fila += 1
+		print("   foto ", nombre, " ", usado.size)
+	Engine.remove_meta("sin_focos")
