@@ -31,6 +31,7 @@ extends Node
 ##
 ## Ciudad 3, Ciudad Neón (Silas, El Ilusionista): ver scripts/historia_neon.gd
 ## Ciudad 4, Valle Ceniza (Kael, El Escudo Roto) y la decisión de piedad: ver scripts/historia_valle.gd
+## Ciudad 5, Cañón Helado y Fortaleza de Hierro (Valera, La Ejecutora): ver scripts/historia_fortaleza.gd
 
 const REFUGIO := "res://escenas/mapas/refugio_cero.tscn"
 const SUPERFICIE := "res://escenas/mapas/superficie.tscn"
@@ -42,11 +43,14 @@ const PASO_SMOG := "res://escenas/mapas/paso_smog.tscn"
 const NEON := "res://escenas/mapas/ciudad_neon.tscn"
 const BOSQUE := "res://escenas/mapas/bosque_calcinado.tscn"
 const VALLE := "res://escenas/mapas/valle_ceniza.tscn"
+const CANON := "res://escenas/mapas/canon_helado.tscn"
+const FORTALEZA := "res://escenas/mapas/fortaleza_hierro.tscn"
 const T := 16.0  # tamaño de un tile en píxeles
 
 var mapa: Node = null  # el mapa actual (scripts/mapa.gd)
 var neon = preload("res://scripts/historia_neon.gd").new(self)    # Ciudad 3
 var valle = preload("res://scripts/historia_valle.gd").new(self)  # Ciudad 4
+var fortaleza = preload("res://scripts/historia_fortaleza.gd").new(self)  # Ciudad 5
 
 
 func decir(id) -> void:
@@ -141,6 +145,8 @@ func al_entrar_mapa(m: Node) -> void:
 			await neon.al_entrar_mapa(m.nombre_mapa)
 		"bosque_calcinado", "valle_ceniza":
 			await valle.al_entrar_mapa(m.nombre_mapa)
+		"canon_helado", "fortaleza_hierro":
+			await fortaleza.al_entrar_mapa(m.nombre_mapa)
 
 
 func _despues_de_combate(r: Dictionary) -> void:
@@ -192,8 +198,11 @@ func _despues_de_combate(r: Dictionary) -> void:
 			if resultado == "victoria":
 				await _victoria_vesper()
 		_:
-			if not await neon.despues_de_combate(r.get("evento", ""), resultado):
-				await valle.despues_de_combate(r.get("evento", ""), resultado)
+			if await neon.despues_de_combate(r.get("evento", ""), resultado):
+				return
+			if await valle.despues_de_combate(r.get("evento", ""), resultado):
+				return
+			await fortaleza.despues_de_combate(r.get("evento", ""), resultado)
 
 
 func _recluta_aparece() -> void:
@@ -522,6 +531,8 @@ func ejecutar(evento: String, nodo: Node = null) -> void:
 			if await neon.ejecutar(evento, nodo):
 				return
 			if await valle.ejecutar(evento, nodo):
+				return
+			if await fortaleza.ejecutar(evento, nodo):
 				return
 			push_warning("Evento sin programar: " + evento)
 

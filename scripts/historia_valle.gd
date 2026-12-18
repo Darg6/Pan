@@ -45,7 +45,7 @@ func _segun_kael(id: String) -> void:
 
 
 func _proxima_version() -> String:
-	return "Valle Ceniza quedó atrás. Próximo destino: la Fortaleza de Hierro (llegará en una próxima versión)."
+	return "Sube por el camino del norte del valle hacia el Cañón Helado y la Fortaleza de Hierro."
 
 
 # ---------------------------------------------------------------------------
@@ -63,6 +63,9 @@ func al_entrar_mapa(nombre: String) -> void:
 		"valle_ceniza":
 			if not Juego.flag("valle_visitado"):
 				await _llegada_valle()
+			elif "próxima versión" in Juego.mision:
+				# Partidas guardadas antes de que existiera la Ciudad 5
+				h.poner_mision(_proxima_version())
 
 
 func _llegada_valle() -> void:
@@ -128,10 +131,13 @@ func ejecutar(evento: String, nodo: Node) -> bool:
 			Juego.ir_a_mapa(h.BOSQUE, "Este")
 		"salida_valle_norte":
 			if Juego.flag("kael_perdonado") or Juego.flag("kael_ejecutado"):
-				await decir("valle_norte")
+				if not Juego.flag("canon_visitado"):
+					await decir("valle_norte")
+				await h.mapa.hud.fundido(true, 0.4)
+				Juego.ir_a_mapa(h.CANON, "Sur")
 			else:
 				await decir("valle_norte_antes")
-			await h.mapa.retroceder_pan(Vector2.DOWN, 18.0)
+				await h.mapa.retroceder_pan(Vector2.DOWN, 18.0)
 		"cama_valle":
 			Juego.lugar_descanso = { "mapa": h.VALLE, "entrada": "Cama" }
 			if Juego.flag("kael_ejecutado"):

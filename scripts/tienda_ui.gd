@@ -13,6 +13,9 @@ const SURTIDO_SUMIDERO := ["antidoto", "mascara_filtro", "cura_40", "cura_50", "
 const SURTIDO_NEON := ["granada_luz", "antidoto", "cura_40", "cura_50", "cura_80", "potenciador_20", "potenciador_70", "racion", "carta_vinculo"]
 ## Valle Ceniza: la despensa de Hugo (comida del huerto y de la caza de Kael, más barata en curas grandes).
 const SURTIDO_VALLE := ["racion", "cura_50", "cura_80", "antidoto", "potenciador_20", "potenciador_70", "granada_luz", "carta_vinculo"]
+## Fortaleza de Hierro: el contrabando de Remy por el ducto de la lavandería (sin curas grandes: la Ley Marcial
+## las bloquea igual en el combate contra Valera). La Piña en lata sirve para la misión de Ari.
+const SURTIDO_FORTALEZA := ["racion", "cura_40", "cura_50", "antidoto", "potenciador_20", "potenciador_70", "granada_luz", "carta_vinculo"]
 const ICONOS := {
 	"cura_40": "res://arte/objetos/cura_40.png", "cura_50": "res://arte/objetos/cura_50.png",
 	"cura_80": "res://arte/objetos/cura_80.png", "potenciador_20": "res://arte/objetos/potenciador_20.png",

@@ -88,6 +88,9 @@ position = Vector2(432, 368)
 [node name="Monumento" type="Marker2D" parent="Entradas"]
 position = Vector2(656, 256)
 
+[node name="Norte" type="Marker2D" parent="Entradas"]
+position = Vector2(432, 48)
+
 [node name="Entidades" type="Node2D" parent="."]
 y_sort_enabled = true
 

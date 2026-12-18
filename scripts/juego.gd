@@ -60,6 +60,11 @@ const OBJETOS := {
 		"desc": "Lo que Kael sabe del Líder: sus defensas y sus puntos débiles." },
 	"grabacion_padres": { "nombre": "Grabación de mis padres", "tipo": "clave", "precio": 0, "max": 1,
 		"desc": "Una grabación escondida de mamá y papá. Se puede escuchar desde la mochila." },
+	# Fortaleza de Hierro (Ciudad 5)
+	"inhibidor": { "nombre": "Inhibidor de Señal", "tipo": "clave", "precio": 0, "max": 1,
+		"desc": "Lo armó la doctora Ilse con 3 bobinas de cobre. El Destino Letal del Oráculo tarda un turno más." },
+	"pase_valera": { "nombre": "Pase de Valera", "tipo": "clave", "precio": 0, "max": 1,
+		"desc": "La placa de mando de Valera. Abre el ascensor de carga hacia Cúspide." },
 }
 ## Lo que pagan los mercaderes por cada Reliquia del Viejo Mundo (cables, placas, relojes...).
 const PRECIO_RELIQUIA := 10
@@ -893,17 +898,21 @@ const PRUEBA_BANDERAS := [
 	# Ciudad 3: el Paso del Smog y Ciudad Neón
 	["smog_visitado", "gas_falso_visto", "patrullero_derrotado", "neon_visitado", "hablo_coral", "guardia_neon_1_derrotado",
 		"guardia_neon_2_derrotado", "silas_espera", "ilusion_vista", "silas_derrotado", "torres_apagadas", "neon_liberado"],
+	# Ciudad 4: el Bosque Calcinado y Valle Ceniza (en la prueba, Kael fue perdonado)
+	["bosque_visitado", "valle_visitado", "comio_olla", "hablo_hugo", "recaudador_derrotado", "kael_hablo", "kael_derrotado",
+		"kael_perdonado", "valle_liberado", "pista_cabana", "pista_monumento", "pista_puesto"],
 ]
 const PRUEBA_EQUIPOS := [
 	[["gato_mutado", 2], ["oso_de_escoria", 1]],
 	[["gato_mutado", 4], ["oso_de_escoria", 2], ["aves_negras", 2], ["enjambre_mecanico", 1]],
 	[["gato_mutado", 8], ["espectro_sonico", 2], ["lobo_de_ceniza", 4], ["gusano_devorador", 4], ["burbuja_toxica", 2], ["bestia_blanca", 2]],
 	[["gato_mutado", 16], ["espectro_sonico", 8], ["lobo_de_ceniza", 8], ["gusano_devorador", 8], ["bailarina_electrica", 4], ["caballero_de_neon", 4]],
+	[["gato_mutado", 32], ["espectro_sonico", 16], ["lobo_de_ceniza", 16], ["gusano_devorador", 16], ["bailarina_electrica", 8], ["caballero_de_neon", 8]],
 ]
 
 
 func preparar_prueba(ciudad: int) -> void:
-	ciudad = clampi(ciudad, 1, 4)
+	ciudad = clampi(ciudad, 1, PRUEBA_EQUIPOS.size())
 	nueva_partida()
 	modo_prueba = true
 	for i in ciudad:
@@ -919,7 +928,7 @@ func preparar_prueba(ciudad: int) -> void:
 		agregar_carta(criaturas.keys()[0])
 	dormir()
 	bonus_ataque = 0.10 * (ciudad - 1)
-	monedas = [60, 150, 300, 400][ciudad - 1]
+	monedas = [60, 150, 300, 400, 500][ciudad - 1]
 	objetos["carta_vinculo"] = 10
 	objetos["granada_aturdidora"] = 1
 	dar_objeto("cura_50", 4)
@@ -933,12 +942,19 @@ func preparar_prueba(ciudad: int) -> void:
 		dar_objeto("cura_80", 1)
 	if ciudad >= 4:
 		dar_objeto("visor_polarizado", 1)
+	if ciudad >= 5:
+		dar_objeto("codigos_capital", 1)
+		dar_objeto("mapa_debilidades", 1)
+		dar_objeto("grabacion_padres", 1)
+		dar_objeto("cura_80", 1)
+		dar_objeto("potenciador_70", 1)
 	var inicio: Array = [
 		["res://escenas/mapas/bastion_oxido.tscn", "Puerta", { "mapa": "res://escenas/mapas/superficie.tscn", "entrada": "Fogata" },
 			"Llega a Bastión de Óxido y encuentra al Comandante Rictus."],
 		["res://escenas/mapas/sumidero.tscn", "Escalera", { "mapa": "res://escenas/mapas/bastion_oxido.tscn", "entrada": "Posada" }, ""],
 		["res://escenas/mapas/paso_smog.tscn", "Oeste", { "mapa": "res://escenas/mapas/sumidero.tscn", "entrada": "Posada" }, ""],
 		["res://escenas/mapas/bosque_calcinado.tscn", "Oeste", { "mapa": "res://escenas/mapas/ciudad_neon.tscn", "entrada": "Motel" }, ""],
+		["res://escenas/mapas/canon_helado.tscn", "Sur", { "mapa": "res://escenas/mapas/valle_ceniza.tscn", "entrada": "Cama" }, ""],
 	][ciudad - 1]
 	lugar_descanso = inicio[2]
 	mision = inicio[3]

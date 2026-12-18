@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpqmadrhg6okl"
-path="res://.godot/imported/padres.png-d9d46e974a626e24292943cda81f3ef3.ctex"
+path="res://.godot/imported/padres.png-16be2bcb68ab4353907e515c4ac7f041.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://arte/conceptos/padres.png"
-dest_files=["res://.godot/imported/padres.png-d9d46e974a626e24292943cda81f3ef3.ctex"]
+dest_files=["res://.godot/imported/padres.png-16be2bcb68ab4353907e515c4ac7f041.ctex"]
 
 [params]
 

@@ -62,6 +62,9 @@ var _campo_radioactivo := false  # Vesper llena la arena de gas: tus cartas pier
 var _gas: ColorRect               # el verde del gas en pantalla
 var _juego_luces := false        # Silas: focos que marean (tus ataques pierden precisión, menos los sónicos)
 var _postura_defensiva := false  # Kael: sus bestias reciben un 25% menos de daño
+var _ley_marcial := false        # Valera: francotiradores anulan las curas de más del 50%
+var _destino: Dictionary = {}    # Oráculo de Hueso: { "indice": carta marcada, "turnos": los que le quedan }
+var _defensa_rota: Dictionary = {}   # cartas de Pan cuya defensa destruyó el Enjambre (índice -> true)
 
 
 func _ready() -> void:
@@ -90,6 +93,9 @@ func _ready() -> void:
 	if _juego_luces:
 		_armar_luces()
 	_postura_defensiva = bool(datos.get("postura_defensiva", false))
+	_ley_marcial = bool(datos.get("ley_marcial", false))
+	if _ley_marcial:
+		_armar_ley_marcial()
 	equipo_enemigo = datos.get("equipo", []).duplicate(true)
 
 	_preparar_barra(barra_aliado)
@@ -144,6 +150,10 @@ func _ready() -> void:
 		await _decir("Consejo: los ataques SÓNICOS no necesitan ver. Nunca fallan, aunque el rival esquive.")
 	if _postura_defensiva:
 		await _decir("POSTURA DEFENSIVA: %s protege a sus bestias. Reciben un 25%% menos de daño." % datos.get("entrenador", {}).get("nombre", "Kael"))
+	if _ley_marcial:
+		Sonido.efecto("alerta", 0.8)
+		await _decir("¡LEY MARCIAL! Francotiradores apuntan a Pan: si usa una cura de más del 50%, la revientan de un disparo y pierde el turno.")
+		await _decir("Consejo: usa Curas 40% y 50%. Y contra el Oráculo de Hueso, ataca rápido: su Destino Letal no perdona.")
 	if datos.has("intervencion"):
 		if datos["intervencion"] == "ilusion":
 			await _decir("Cuidado: cada %d turnos %s proyecta ilusiones que confunden a tu carta." % [
@@ -241,7 +251,10 @@ func _menu_mochila() -> void:
 	if tipo != "tutorial_captura":
 		for id in Juego.OBJETOS:
 			if Juego.tipo_objeto(id) in ["cura", "comida", "potenciador", "antidoto", "destello"] and Juego.tiene_objeto(id):
-				entradas.append(["%s x%d" % [Juego.nombre_objeto(id), Juego.objetos[id]], func(): _turno({ "tipo": "objeto", "id": id })])
+				var nombre_o := "%s x%d" % [Juego.nombre_objeto(id), Juego.objetos[id]]
+				if _ley_marcial and Juego.tipo_objeto(id) in ["cura", "comida"] and float(Juego.OBJETOS[id].get("valor", 0.0)) > 0.5:
+					nombre_o += " (LEY)"
+				entradas.append([nombre_o, func(): _turno({ "tipo": "objeto", "id": id })])
 		entradas.append(["Cartas", _menu_cartas])
 	if entradas.is_empty():
 		_limpiar_opciones()
@@ -458,6 +471,15 @@ func _accion_enemigo(accion: Dictionary) -> void:
 			_actualizar_hud()
 			await _decir("¡%s le inyecta un Potenciador a %s! Su ataque subió." % [nombre_e, enemigo["nombre_especie"]])
 			return
+	if accion["tipo"] == "cargar":
+		enemigo["cargado"] = true
+		Sonido.efecto("humo", 0.8)
+		var t := create_tween()
+		t.tween_property(sprite_enemigo, "modulate:a", 0.12, 0.3)
+		t.tween_property(sprite_enemigo, "modulate:a", 0.35, 0.3)
+		await _decir("%s se funde con la nieve y concentra toda su fuerza... ¡Su próximo golpe será devastador!" % enemigo["nombre"])
+		await _decir("(Revélalo con calor o con un ataque en ráfaga, o prepárate para el golpe.)")
+		return
 	if accion["tipo"] == "huir":
 		await _decir("¡%s intenta escapar!" % enemigo["nombre"])
 		if randf() < 0.5:
@@ -526,7 +548,8 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 	if atacante.get("cegado", 0) > 0:
 		precision *= 0.6    # el humo no deja ver
 	# Los ataques sónicos no necesitan ver: nunca fallan. El Vigilante Ciego tampoco (Justicia Ciega).
-	var nunca_falla: bool = (mov["tipo"] == "sonico" and int(mov["poder"]) > 0) or atacante.get("pasiva", "") == "justicia_ciega"
+	var nunca_falla: bool = (mov["tipo"] == "sonico" and int(mov["poder"]) > 0) or atacante.get("pasiva", "") == "justicia_ciega" \
+		or efecto == "destino"
 	if _juego_luces and atacante == aliado:
 		precision *= 0.85 if Juego.tiene_objeto("visor_polarizado") else 0.7
 	if nunca_falla:
@@ -553,6 +576,9 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 			spr_defensor.modulate.a = 1.0
 			_actualizar_hud()
 			await _decir("¡El %s revela a %s!" % ["calor" if mov["tipo"] == "termico" else "ataque en ráfaga", defensor["nombre"]])
+			if defensor.get("cargado", false):
+				defensor["cargado"] = false
+				await _decir("¡%s pierde la concentración! Su golpe cargado se deshace." % defensor["nombre"])
 		else:
 			await _acometer(spr_atacante, spr_defensor)
 			_regresar(spr_atacante)
@@ -572,6 +598,12 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 		return
 
 	var membrana: bool = defensor.get("pasiva", "") == "membrana" and mov["tipo"] in TIPOS_FISICOS
+	# Cazador de Valera: el golpe que cargó mientras estaba camuflado
+	var cargado: bool = atacante.get("cargado", false)
+	if cargado:
+		atacante["cargado"] = false
+		Sonido.efecto("golpe_fuerte", 0.7)
+		await _decir("¡GOLPE CARGADO! %s sale de la nada con toda su fuerza." % atacante["nombre"])
 	var color_golpe: Color = COLOR_TIPO.get(mov["tipo"], Color.WHITE)
 	var aciertos := 0
 	var danio_total := 0
@@ -599,6 +631,8 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 			danio *= 2                   # los Humanoides se abruman con las ráfagas
 		if _postura_defensiva and defensor == enemigo:
 			danio = maxi(1, roundi(danio * 0.75))   # Postura Defensiva de Kael
+		if cargado:
+			danio = roundi(danio * 2.5)
 		defensor["hp"] = maxi(0, defensor["hp"] - danio)
 		aciertos += 1
 		danio_total += danio
@@ -730,6 +764,35 @@ func _aplicar_efecto(efecto: String, atacante: Dictionary, defensor: Dictionary,
 			_texto_flotante(spr_defensor, "CONF", Color("#f0d0ff"))
 			_actualizar_hud()
 			await _decir("¡El eco confunde a %s! Puede lastimarse solo." % defensor["nombre"])
+		"desmantelar":
+			if defensor["defensa"] <= defensor["defensa_base"] * 0.31:
+				await _decir("La defensa de %s ya está destruida." % defensor["nombre"])
+				return
+			defensor["defensa"] = defensor["defensa_base"] * 0.3
+			if defensor == aliado:
+				_defensa_rota[indice_aliado] = true
+			atacante["desmantelo"] = true
+			Sonido.efecto("metal", 1.4)
+			_destello(spr_defensor, COLOR_TIPO["chatarra"], 0.6)
+			_chispa(spr_defensor.position + Vector2(0, -20), COLOR_TIPO["chatarra"], 1.6)
+			_texto_flotante(spr_defensor, "DEF ROTA", Color("#ff9a7a"), true)
+			_actualizar_hud()
+			await _decir("¡Los nanobots desarman las placas de %s! Su defensa queda destruida por el resto del combate." % defensor["nombre"])
+		"destino":
+			if not _destino.is_empty():
+				await _decir("El ojo del %s ya eligió a su víctima." % atacante["nombre"])
+				return
+			if defensor != aliado:
+				return
+			var turnos := 3 if Juego.tiene_objeto("inhibidor") else 2
+			_destino = { "indice": indice_aliado, "turnos": turnos, "nombre": aliado["nombre"] }
+			Sonido.efecto("destello", 0.5)
+			_destello(spr_defensor, Color("#a35ae0"), 0.9)
+			_texto_flotante(spr_defensor, "DESTINO", Color("#c88aff"), true)
+			_actualizar_hud()
+			await _decir("¡DESTINO LETAL! El Oráculo marca a %s. Si no lo derrotas en %d turnos, %s caerá." % [aliado["nombre"], turnos, aliado["nombre"]])
+			if turnos == 3:
+				await _decir("El Inhibidor de Ilse chisporrotea: la marca tardará un turno más.")
 		"anular":
 			var quito := false
 			if defensor["ataque"] > defensor["ataque_base"] + 0.01:
@@ -816,6 +879,9 @@ func _fase_estados() -> void:
 		_destello(sprite_aliado, COLOR_TIPO["toxico"], 0.3)
 		_actualizar_hud()
 		await _decir("El gas radioactivo quema a %s." % aliado["nombre"])
+	# Destino Letal (Oráculo de Hueso): la cuenta regresiva sobre la carta marcada
+	if not _destino.is_empty():
+		await _contar_destino()
 	# Intervención Directa: el bandido ignora a su bestia y ataca a tu carta desde lejos
 	if datos.has("intervencion") and _turno_n % _cada_intervencion() == 0 and aliado["hp"] > 0 and enemigo["hp"] > 0:
 		await _intervencion_directa()
@@ -832,6 +898,9 @@ func _cada_intervencion() -> int:
 func _intervencion_directa() -> void:
 	if datos.get("intervencion", "") == "ilusion":
 		await _ilusion()
+		return
+	if datos.get("intervencion", "") == "francotirador":
+		await _disparo_francotirador()
 		return
 	var nombre_e: String = datos.get("entrenador", {}).get("nombre", "El bandido")
 	var molotov: bool = datos.get("intervencion", "molotov") == "molotov"
@@ -858,6 +927,10 @@ func _revisar_caidos() -> bool:
 	if enemigo["hp"] <= 0:
 		await _caer(sprite_enemigo)
 		await _decir("¡%s fue derrotado!" % enemigo["nombre"])
+		if enemigo.get("pasiva", "") == "oraculo" and not _destino.is_empty() and not _queda_otro_oraculo():
+			_destino = {}
+			_actualizar_hud()
+			await _decir("El ojo del Oráculo se apaga. La marca del Destino Letal desaparece.")
 		if tipo == "entrenador" and not equipo_enemigo.is_empty():
 			var nombre_e: String = datos.get("entrenador", {}).get("nombre", "El bandido")
 			_sacudir_entrenador()
@@ -934,6 +1007,8 @@ func _sacar_carta(i: int) -> void:
 	if Juego.bonus_ataque > 0.0:   # las fuerzas que te dieron las ciudades liberadas
 		aliado["ataque"] *= 1.0 + Juego.bonus_ataque
 		aliado["ataque_base"] = aliado["ataque"]
+	if _defensa_rota.has(i):   # el Enjambre de Valera le destruyó la defensa: no se recupera en este combate
+		aliado["defensa"] = aliado["defensa_base"] * 0.3
 	_quitar_hundido(sprite_aliado)
 	sprite_aliado.texture = Juego.textura_criatura(carta["id"])
 	sprite_aliado.flip_h = false
@@ -1088,6 +1163,10 @@ func _ia_enemigo() -> Dictionary:
 				or aliado.get("defensa", 0.0) > aliado.get("defensa_base", 1e9) + 0.01 \
 				or aliado.get("evasion", 0.0) > aliado.get("evasion_base", 1e9) + 0.001
 			peso = 92.0 if potenciado else 30.0
+		elif efecto == "destino":
+			peso = 99.0 if _destino.is_empty() else 2.0
+		elif efecto == "desmantelar":
+			peso = 96.0 if not _defensa_rota.has(indice_aliado) and aliado.get("defensa", 0.0) > aliado.get("defensa_base", 1.0) * 0.5 else 3.0
 		elif efecto == "drenar":
 			peso = 70.0 + (20.0 if vida < 0.6 else 0.0) + (10.0 if vida_rival < 0.3 else 0.0)
 		elif efecto == "quemar" and not aliado.get("quemado", false) and _modificador_tipo(mov["tipo"], aliado) > 0.0:
@@ -1113,7 +1192,24 @@ func _ia_enemigo() -> Dictionary:
 	if enemigo["ia"] == "evasivo" and vida < 0.25 and tipo == "salvaje":
 		opciones_ia.append([95.0 + randf() * 5.0, { "tipo": "huir" }])
 
+	# Cazador de Valera: mientras está camuflado, carga un golpe en vez de atacar
+	if enemigo.get("carga_golpe", false) and enemigo.get("camuflado", 0) > 0 and not enemigo.get("cargado", false):
+		opciones_ia.append([110.0, { "tipo": "cargar" }])
 	if tipo == "entrenador":
+		# Valera: apenas el Enjambre destruye tu defensa, lo cambia por el Oráculo
+		if enemigo.get("desmantelo", false) and datos.get("comandante", false):
+			for i in equipo_enemigo.size():
+				var cand: Dictionary = equipo_enemigo[i]
+				if cand.get("id", "") == "oraculo_de_hueso" and (not cand.has("hp") or cand["hp"] > 0):
+					if not cand.has("hp_max"):
+						var l := Juego.crear_luchador(cand["id"], cand["nivel"])
+						l["nombre_especie"] = l["nombre"]
+						l["nombre"] += " rival"
+						_extras_de_entrenador(l, cand)
+						equipo_enemigo[i] = l
+					enemigo["desmantelo"] = false
+					opciones_ia.append([105.0, { "tipo": "cambio_enemigo", "indice": i }])
+					break
 		# Los humanos SÍ usan objetos: una cura cuando su bestia está en rojo.
 		if int(datos.get("curas", 0)) > 0 and vida < 0.3:
 			opciones_ia.append([88.0, { "tipo": "cura_enemigo" }])
@@ -1185,6 +1281,14 @@ func _usar_objeto(id: String) -> void:
 		_regresar(sprite_enemigo)
 		Sonido.efecto("fallo")
 		await _decir("¡%s se lanza sobre Pan y le tapa la mano! La cura no llega a %s." % [enemigo["nombre"], aliado["nombre"]])
+		return
+	if _ley_marcial and info["tipo"] in ["cura", "comida"] and float(info.get("valor", 0.0)) > 0.5:
+		Juego.usar_objeto(id)
+		await _decir("Pan saca %s..." % info["nombre"], 0.2)
+		Sonido.efecto("golpe_fuerte", 1.5)
+		_sacudir_pantalla(5.0)
+		_chispa(sprite_pan.position + Vector2(8, -30), Color("#ff4a4a"), 1.6)
+		await _decir("¡PAM! Un francotirador revienta %s en la mano de Pan. LEY MARCIAL: la cura se pierde y también el turno." % info["nombre"])
 		return
 	Juego.usar_objeto(id)
 	if info["tipo"] == "destello":
@@ -1295,6 +1399,8 @@ func _estados_cortos(l: Dictionary) -> String:
 		lista.append("OCULTO")
 	if l.get("confundido", 0) > 0:
 		lista.append("CONF")
+	if not _destino.is_empty() and l == aliado and int(_destino["indice"]) == indice_aliado:
+		lista.append("DESTINO %d" % int(_destino["turnos"]))
 	if l.get("ataque", 0.0) > l.get("ataque_base", 1e9) + 0.01:
 		lista.append("ATK+")
 	if l.get("defensa", 0.0) > l.get("defensa_base", 1e9) + 0.01:
@@ -1331,6 +1437,8 @@ func _extras_de_entrenador(l: Dictionary, info: Dictionary) -> void:
 		l["represalia"] = float(info["represalia"])
 	if info.has("bloquea_curas"):
 		l["bloquea_curas"] = float(info["bloquea_curas"])
+	if info.get("carga_golpe", false):
+		l["carga_golpe"] = true
 
 
 ## Evasión real de un golpe: los primeros ataques contra la Bestia Blanca de Silas fallan casi siempre (80%).
@@ -1396,6 +1504,74 @@ func _ilusion() -> void:
 		_texto_flotante(sprite_aliado, "CONF", Color("#f0d0ff"))
 		_actualizar_hud()
 		await _decir("La ilusión distrae a %s. ¡Quedó confundido!" % aliado["nombre"])
+
+
+## ¿Valera tiene otro Oráculo vivo además del que está en el campo?
+func _queda_otro_oraculo() -> bool:
+	for b in equipo_enemigo:
+		if b.get("id", "") == "oraculo_de_hueso" and (not b.has("hp") or b["hp"] > 0):
+			return true
+	return false
+
+
+## Destino Letal: cada turno baja la cuenta. Al llegar a cero, la carta marcada cae (esté donde esté).
+func _contar_destino() -> void:
+	var oraculo_vivo: bool = (enemigo.get("pasiva", "") == "oraculo" and enemigo["hp"] > 0) or _queda_otro_oraculo()
+	if not oraculo_vivo:
+		_destino = {}
+		return
+	_destino["turnos"] = int(_destino["turnos"]) - 1
+	var i := int(_destino["indice"])
+	if int(_destino["turnos"]) > 0:
+		_actualizar_hud()
+		await _decir("Destino Letal: a %s le queda%s %d turno%s." % [_destino["nombre"], "" if _destino["turnos"] == 1 else "n",
+			_destino["turnos"], "" if _destino["turnos"] == 1 else "s"])
+		return
+	_destino = {}
+	Sonido.efecto("golpe_fuerte", 0.5)
+	transicion.color = Color(0.6, 0.3, 0.9, 0.7)
+	create_tween().tween_property(transicion, "color:a", 0.0, 0.6)
+	if i == indice_aliado and aliado["hp"] > 0:
+		aliado["hp"] = 0
+		_actualizar_hud()
+		await _decir("¡SE CUMPLE EL DESTINO LETAL! %s cae sin que nadie lo toque." % aliado["nombre"])
+	elif i >= 0 and i < Juego.mochila.size() and Juego.mochila[i]["hp"] > 0:
+		Juego.mochila[i]["hp"] = 0
+		await _decir("¡SE CUMPLE EL DESTINO LETAL! La carta de %s se rompe en la mochila de Pan." % Juego.criaturas[Juego.mochila[i]["id"]]["nombre"])
+
+
+## Guardias de la Fortaleza: un francotirador dispara desde la torre (daño y la defensa baja).
+func _disparo_francotirador() -> void:
+	await _decir("¡INTERVENCIÓN DIRECTA! Un francotirador dispara desde la torre contra %s." % aliado["nombre"])
+	Sonido.efecto("disparo")
+	_chispa(sprite_aliado.position + Vector2(0, -20), Color("#ff4a4a"), 1.4)
+	_sacudir_pantalla(4.0)
+	var danio := maxi(1, aliado["hp_max"] / 10)
+	aliado["hp"] = maxi(0, aliado["hp"] - danio)
+	_texto_flotante(sprite_aliado, str(danio), Color.WHITE)
+	_actualizar_hud()
+	if aliado["hp"] > 0:
+		await _aplicar_efecto("defensa_abajo", enemigo, aliado, sprite_enemigo, sprite_aliado)
+
+
+## Ley Marcial (Valera): puntos rojos de las miras láser que se pasean por la arena.
+func _armar_ley_marcial() -> void:
+	var tinte := ColorRect.new()
+	tinte.color = Color(0.4, 0.55, 0.8, 0.08)
+	tinte.size = Vector2(480, 270)
+	tinte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	escenario.add_child(tinte)
+	for k in 3:
+		var punto := ColorRect.new()
+		punto.color = Color(1.0, 0.15, 0.15, 0.85)
+		punto.size = Vector2(2, 2)
+		punto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		punto.z_index = 8
+		punto.position = Vector2(60 + k * 140, 150)
+		escenario.add_child(punto)
+		var t := create_tween().set_loops()
+		for j in 4:
+			t.tween_property(punto, "position", Vector2(randf_range(40, 440), randf_range(100, 220)), randf_range(0.8, 1.6)).set_trans(Tween.TRANS_SINE)
 
 
 ## Kael se rinde: la música se apaga, cae de rodillas y suelta sus armas (la decisión es en el mapa).

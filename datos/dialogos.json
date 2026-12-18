@@ -3548,11 +3548,7 @@
 	"valle_norte": [
 		{
 			"quien": "",
-			"texto": "El camino del norte sube hacia la Fortaleza de Hierro, donde manda Valera."
-		},
-		{
-			"quien": "",
-			"texto": "(Esta parte de la aventura llegará en una próxima versión.)"
+			"texto": "El camino del norte sube por la montaña hacia el Cañón Helado y la Fortaleza de Hierro, donde manda Valera."
 		}
 	],
 	"cama_valle": [
@@ -4466,6 +4462,1164 @@
 			"quien": "Hugo",
 			"retrato": "hugo",
 			"texto": "¿Necesitas algo más para el camino?"
+		}
+	],
+	"canon_llegada": [
+		{
+			"quien": "",
+			"texto": "El aire se vuelve helado. La ceniza se convierte en nieve de verdad."
+		},
+		{
+			"quien": "",
+			"texto": "El viento baja por el cañón y corta como cuchillo."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(La Fortaleza de Hierro está al final de este cañón. La cárcel de Valera.)"
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(La mano derecha de Marcus. La quinta.)"
+		}
+	],
+	"porton_cerrado": [
+		{
+			"quien": "",
+			"texto": "Un portón de acero del tamaño de un edificio. Arriba, dos torres con francotiradores."
+		},
+		{
+			"quien": "ALTAVOZ",
+			"texto": "IDENTIFÍQUESE. IDENTIFÍQUESE. TODO INTRUSO SERÁ NEUTRALIZADO."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Por aquí no entro caminando...)"
+		},
+		{
+			"quien": "",
+			"texto": "Se oye un motor. Un camión de suministros sube por el sendero."
+		}
+	],
+	"convoy": [
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Ahora.)"
+		},
+		{
+			"quien": "",
+			"texto": "Pan se pega a la parte de atrás del camión y se cubre con la lona."
+		},
+		{
+			"quien": "",
+			"texto": "El portón se abre con un chirrido de engranajes. El camión entra... y Pan con él."
+		}
+	],
+	"entrar_desague": [
+		{
+			"quien": "",
+			"texto": "Pan se arrastra por la rejilla del desagüe, igual que la primera vez que salió."
+		}
+	],
+	"salida_desague": [
+		{
+			"quien": "",
+			"texto": "Pan se escurre por la rejilla del desagüe hacia el cañón."
+		}
+	],
+	"mateo": [
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "¡Shh! ¡Agáchate! ¿Vienes de abajo? ¿Del valle?"
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Yo manejaba el camión de suministros de la Fortaleza. Un día no volví. Se me rompió... o lo rompí, quién sabe."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Escucha, chico. Adentro hay LEY MARCIAL. Nadie habla. Nadie levanta la vista. Si te ven, disparan."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Los focos barren el patio día y noche. Si uno te alumbra, el francotirador dispara... y no siempre de advertencia."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Y Valera... en su arena no te dejan usar curas grandes. Las Curas 80% no sirven ahí: los francotiradores te las revientan en la mano."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Lleva Curas 50%. Toma, yo ya no voy a volver."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Gracias, Mateo."
+		}
+	],
+	"mateo_perdon": [
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "¡Shh! ¡Agáchate! ¿Vienes del valle? ...¿Kael está bien? Dicen que lo dejaste vivir."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Bien hecho. Kael es de los pocos que valen la pena."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Yo manejaba el camión de suministros de la Fortaleza. Un día no volví."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Escucha, chico. Adentro hay LEY MARCIAL. Nadie habla. Nadie levanta la vista. Si te ven, disparan."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Los focos barren el patio día y noche. Si uno te alumbra, el francotirador dispara."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Y Valera... en su arena no te dejan usar curas grandes. Las Curas 80% no sirven ahí: los francotiradores te las revientan en la mano."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Lleva Curas 50%. Toma, yo ya no voy a volver."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Gracias, Mateo."
+		}
+	],
+	"mateo_ejecutado": [
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "¡Shh! ...Espera. Te conozco. Eres el chico del collar. El que... lo de Kael."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Tranquilo, tranquilo. No me hagas nada. Te digo lo que sé."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Adentro hay LEY MARCIAL. Nadie habla. Si te ven, disparan. Los focos barren el patio día y noche."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "En la arena de Valera no sirven las curas grandes: los francotiradores te las revientan en la mano. Lleva Curas 50%."
+		},
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Toma... toma esto y déjame en paz."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "..."
+		}
+	],
+	"mateo_otra": [
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "Curas de 50%, chico. Y si un foco te alumbra, no corras: tírate al suelo."
+		}
+	],
+	"mateo_otra_libre": [
+		{
+			"quien": "Mateo",
+			"retrato": "mateo",
+			"texto": "¿Es verdad? ¿La Fortaleza es libre? ...Entonces voy a arreglar este camión y volver a casa."
+		}
+	],
+	"bandido": [
+		{
+			"quien": "",
+			"texto": "¡Alguien salta de detrás de un pino nevado!"
+		},
+		{
+			"quien": "Bandido",
+			"retrato": "bandido",
+			"texto": "¡Quieto ahí! Todo el que escapa de la Fortaleza le paga peaje a los de Valera."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Yo no me estoy escapando. Voy a entrar."
+		}
+	],
+	"bandido_otra": [
+		{
+			"quien": "Bandido",
+			"retrato": "bandido",
+			"texto": "Otra vez tú. Esta vez no te escapas."
+		}
+	],
+	"bandido_derrotado": [
+		{
+			"quien": "Bandido",
+			"retrato": "bandido",
+			"texto": "¡Bah! ¡Ojalá los focos te encuentren!"
+		},
+		{
+			"quien": "",
+			"texto": "El bandido huye cañón abajo, resbalando en la nieve."
+		}
+	],
+	"bandida": [
+		{
+			"quien": "Bandida",
+			"retrato": "bandido",
+			"texto": "Mira qué tenemos aquí. Un niño solo en el hielo."
+		},
+		{
+			"quien": "Bandida",
+			"retrato": "bandido",
+			"texto": "Tengo un Oráculo, ¿sabes? Ve tu destino antes que tú."
+		},
+		{
+			"quien": "Bandida",
+			"retrato": "bandido",
+			"texto": "¿Quieres saber cuál es?"
+		}
+	],
+	"bandida_derrotada": [
+		{
+			"quien": "Bandida",
+			"retrato": "bandido",
+			"texto": "...Tu destino no estaba escrito. Qué raro."
+		},
+		{
+			"quien": "",
+			"texto": "La bandida se pierde entre la ventisca."
+		}
+	],
+	"inv_porton": [
+		{
+			"quien": "",
+			"texto": "El portón de la Fortaleza. Hay rayas en el acero... como si alguien hubiera intentado abrirlo con las uñas."
+		}
+	],
+	"inv_porton_libre": [
+		{
+			"quien": "",
+			"texto": "El portón está abierto. La gente de la Fortaleza baja por el cañón hacia el valle, sin mirar atrás."
+		}
+	],
+	"inv_laguna": [
+		{
+			"quien": "",
+			"texto": "Una laguna congelada. Debajo del hielo se ve el techo de un auto... y un cartel: 'BIENVENIDOS A PASO ALTO'."
+		}
+	],
+	"inv_laguna_libre": [
+		{
+			"quien": "",
+			"texto": "Unos niños de la Fortaleza se deslizan sobre la laguna congelada. Se ríen por primera vez."
+		}
+	],
+	"inv_cruz_nieve": [
+		{
+			"quien": "",
+			"texto": "Una cruz de fierro en la nieve. Tiene un número grabado: 2047."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(No tenía ni nombre... solo un número.)"
+		}
+	],
+	"inv_cruz_nieve_libre": [
+		{
+			"quien": "",
+			"texto": "Alguien le grabó un nombre a la cruz de fierro: 'Joaquín'. Tiene flores de papel."
+		}
+	],
+	"fortaleza_llegada": [
+		{
+			"quien": "",
+			"texto": "La Fortaleza de Hierro. Una cárcel convertida en ciudad."
+		},
+		{
+			"quien": "",
+			"texto": "Concreto gris, alambre de púas, torres con focos. Todo huele a metal y a frío."
+		},
+		{
+			"quien": "",
+			"texto": "La gente camina en fila, con la vista clavada en el suelo."
+		}
+	],
+	"fortaleza_altavoz": [
+		{
+			"quien": "ALTAVOZ",
+			"texto": "ATENCIÓN. TURNO DE PRODUCCIÓN 3. CUOTA: 400 COLLARES DE CONTROL."
+		},
+		{
+			"quien": "ALTAVOZ",
+			"texto": "PROHIBIDO HABLAR. PROHIBIDO LEVANTAR LA VISTA. PROHIBIDO DETENERSE."
+		},
+		{
+			"quien": "ALTAVOZ",
+			"texto": "LA COMANDANTE VALERA AGRADECE SU OBEDIENCIA."
+		}
+	],
+	"fortaleza_trabajadores": [
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Collares de control... Los mismos que usan los bandidos para controlar a sus bestias.)"
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Los fabrican aquí. Esta gente arma las cadenas de todos los demás.)"
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Valera está en la torre del norte. Tengo que cruzar el patio de formación sin que me vean los focos.)"
+		}
+	],
+	"foco_alarma": [
+		{
+			"quien": "ALTAVOZ",
+			"texto": "INTRUSO EN EL PATIO. INTRUSO EN EL PATIO."
+		},
+		{
+			"quien": "",
+			"texto": "¡PAM! Un disparo levanta la nieve junto a los pies de Pan."
+		}
+	],
+	"foco_consejo": [
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Los focos dan vueltas. Tengo que esperar a que pasen y cruzar por detrás.)"
+		}
+	],
+	"trabajador": [
+		{
+			"quien": "",
+			"texto": "El trabajador tiembla, manteniendo la vista clavada en sus herramientas. No se atreve a mirarte."
+		}
+	],
+	"trabajador_ejecutado": [
+		{
+			"quien": "",
+			"texto": "El trabajador tiembla. Por un segundo te mira de reojo... y se le cae una pieza de las manos."
+		},
+		{
+			"quien": "",
+			"texto": "Alguien susurra: 'Es el que mató a Kael.'"
+		}
+	],
+	"trabajador_libre_1": [
+		{
+			"quien": "",
+			"texto": "El trabajador levanta la vista. Tiene los ojos llenos de lágrimas."
+		},
+		{
+			"quien": "Trabajador",
+			"texto": "Hace once años que no veía el cielo... Es más grande de lo que me acordaba."
+		}
+	],
+	"trabajador_libre_2": [
+		{
+			"quien": "Trabajadora",
+			"texto": "Nos estamos sacando los collares unos a otros. Algunos estaban soldados..."
+		},
+		{
+			"quien": "Trabajadora",
+			"texto": "Gracias, chico. De verdad."
+		}
+	],
+	"trabajador_libre_3": [
+		{
+			"quien": "Trabajador",
+			"texto": "¡Hablé! ¿Escuchaste? ¡Dije una palabra en voz alta y no pasó nada!"
+		}
+	],
+	"trabajador_bobina": [
+		{
+			"quien": "",
+			"texto": "El trabajador no te mira. Pero cuando pasas, deja caer algo al suelo sin querer... queriendo."
+		},
+		{
+			"quien": "",
+			"texto": "Es una bobina de cobre."
+		}
+	],
+	"soldado": [
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "Circule. Vista al suelo."
+		}
+	],
+	"remy": [
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Psst. Aquí. En el ducto de la lavandería."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Me llamo Remy. Contrabando de lo que necesites: curas, antídotos, potenciadores..."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Curas de 80% no tengo. Aquí no sirven: Valera las prohíbe en su arena. Ley Marcial."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Y no le digas a nadie que existo, ¿eh?"
+		}
+	],
+	"remy_perdon": [
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Psst. Aquí. En el ducto de la lavandería."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Me llamo Remy. Contrabando de lo que necesites. Oí que perdonaste a Kael. Eso aquí no se ve seguido."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Curas de 80% no tengo. Aquí no sirven: Valera las prohíbe en su arena. Ley Marcial."
+		}
+	],
+	"remy_ejecutado": [
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Psst... ah. Eres tú. El del valle."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Negocios son negocios. Te vendo lo que quieras, pero no te me acerques mucho."
+		},
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "Curas de 80% no tengo. Aquí no sirven: Valera las prohíbe en su arena. Ley Marcial."
+		}
+	],
+	"remy_libre": [
+		{
+			"quien": "Remy",
+			"retrato": "remy",
+			"texto": "¡Ya no tengo que esconderme en el ducto! Pero me acostumbré, ¿sabes? Es calentito."
+		}
+	],
+	"cama_fortaleza": [
+		{
+			"quien": "",
+			"texto": "Pagas 10 monedas a la doctora Ilse. Duermes en una camilla de la enfermería, tapado con tres mantas."
+		},
+		{
+			"quien": "",
+			"texto": "Tus cartas de criaturas se repararon y la infección se fue."
+		}
+	],
+	"cama_fortaleza_fiada": [
+		{
+			"quien": "",
+			"texto": "No te alcanza, pero Ilse te deja dormir igual. 'Aquí nadie paga en monedas, paga en silencio.'"
+		},
+		{
+			"quien": "",
+			"texto": "Tus cartas de criaturas se repararon y la infección se fue."
+		}
+	],
+	"cama_fortaleza_gratis": [
+		{
+			"quien": "",
+			"texto": "Ilse no te deja pagar. Duermes en la mejor camilla, junto a la estufa."
+		},
+		{
+			"quien": "",
+			"texto": "Tus cartas de criaturas se repararon y la infección se fue."
+		}
+	],
+	"ilse_pide": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "No te muevas tan rápido, que los focos detectan el movimiento. Soy la doctora Ilse. Presa número 311."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Antes curaba gente. Ahora Valera me hace mantener vivos a los que se desmayan en la línea de producción."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Escúchame bien. Valera tiene un Oráculo de Hueso. Te marca con su 'Destino Letal' y en dos turnos tu bestia cae. Sin remedio."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Pero el Oráculo usa la misma señal que los collares de control. Con tres bobinas de cobre puedo armarte un inhibidor."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "No te salva, pero le da un turno más de vida a tu bestia. A veces un turno es todo."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Las bobinas... un trabajador del taller sabe dónde hay una. Otra quedó en las perreras. Y la tercera, entre las cajas del patio de entrada."
+		}
+	],
+	"ilse_pide_ejecutado": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "No te muevas tan rápido. Soy la doctora Ilse. Presa número 311."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Sé quién eres. Sé lo que pasó en el valle. No me importa: aquí necesitamos que alguien gane, aunque tenga las manos sucias."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Valera tiene un Oráculo de Hueso. Te marca con su 'Destino Letal' y en dos turnos tu bestia cae."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Con tres bobinas de cobre puedo armarte un inhibidor que le da un turno más de vida a tu bestia."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Un trabajador del taller sabe dónde hay una. Otra quedó en las perreras. Y la tercera, entre las cajas del patio de entrada."
+		}
+	],
+	"ilse_espera": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Tres bobinas de cobre. Sin ellas no puedo armar nada."
+		}
+	],
+	"bobina": [
+		{
+			"quien": "",
+			"texto": "Pan encuentra una bobina de cobre, todavía brillante."
+		}
+	],
+	"ilse_inhibidor": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Perfecto. Dame un minuto..."
+		},
+		{
+			"quien": "",
+			"texto": "Ilse enrolla el cobre con dedos rápidos, como si lo hubiera hecho mil veces."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Listo. Cuando el Oráculo te marque, este aparato le va a meter ruido a la señal."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Tendrás tres turnos en vez de dos para derribarlo. Úsalos bien."
+		}
+	],
+	"ilse_despues": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Ataques sónicos para el Oráculo, chico. Y eléctricos para los drones del Enjambre. Valera no perdona errores."
+		}
+	],
+	"ilse_despues_libre": [
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Por fin puedo curar gente en vez de remendar esclavos. Gracias, Pan."
+		}
+	],
+	"ari_pide": [
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "..."
+		},
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "(susurrando) ¿Tienes comida? Hoy no cumplí la cuota y me quitaron la ración..."
+		},
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "Si me das algo, te digo un secreto de los focos. Yo los miro todas las noches desde la ventana."
+		}
+	],
+	"ari_espera": [
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "(susurrando) Una Piña en lata... aunque sea una. Las venden en las tiendas de afuera."
+		}
+	],
+	"ari_gracias": [
+		{
+			"quien": "",
+			"texto": "Ari se come la piña en cuatro bocados, escondido detrás de un banco."
+		},
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "(susurrando) Los focos giran siempre igual. Si caminas pegado a su borde de atrás, no te ven."
+		},
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "Y cuando se detienen en las esquinas, cuenta hasta tres. Ese es el momento."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Ahora sé cómo se mueven. Va a ser más fácil cruzar.)"
+		}
+	],
+	"ari_despues": [
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "(susurrando) Pegado al borde de atrás. Y cuenta hasta tres."
+		}
+	],
+	"ari_despues_libre": [
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "¡Ya no tengo que susurrar! ¡HOLA! ¡HOLA, PAN!"
+		}
+	],
+	"tomas": [
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "No me mires a la cara, hijo. Aquí eso cuesta caro."
+		},
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "¿Ves ese muro? Yo rayo los nombres de los que ya no están. Para que alguien se acuerde."
+		},
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "Ya no me cabe ninguno más."
+		}
+	],
+	"tomas_libre": [
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "Hoy rayé un nombre nuevo en el muro, pero no de alguien que se fue."
+		},
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "Escribí: 'Aquí, un niño nos devolvió la mirada.'"
+		}
+	],
+	"inv_letrero_ley": [
+		{
+			"quien": "",
+			"texto": "'LEY MARCIAL. Prohibido hablar. Prohibido levantar la vista. Prohibidas las curas superiores al 50% en la arena de la Comandante.'"
+		}
+	],
+	"inv_letrero_ley_libre": [
+		{
+			"quien": "",
+			"texto": "Alguien tachó el letrero con pintura y escribió encima: 'PROHIBIDO PROHIBIR'."
+		}
+	],
+	"inv_altavoz_hierro": [
+		{
+			"quien": "ALTAVOZ",
+			"texto": "RECUERDEN: LA OBEDIENCIA ES EFICIENCIA. LA EFICIENCIA ES VIDA."
+		}
+	],
+	"inv_altavoz_hierro_libre": [
+		{
+			"quien": "",
+			"texto": "El altavoz está mudo. Alguien le metió un calcetín."
+		}
+	],
+	"inv_taller": [
+		{
+			"quien": "",
+			"texto": "El Taller 3. Adentro se oyen martillos, soldadoras y nada más. Ni una voz."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Aquí arman los collares de control para toda la Organización.)"
+		}
+	],
+	"inv_taller_libre": [
+		{
+			"quien": "",
+			"texto": "Los hornos del taller están apagados. En la puerta alguien colgó un letrero: 'CERRADO PARA SIEMPRE'."
+		}
+	],
+	"inv_pabellon": [
+		{
+			"quien": "",
+			"texto": "El Pabellón C. Las celdas donde duermen los trabajadores. Cada una tiene un número, no un nombre."
+		}
+	],
+	"inv_pabellon_libre": [
+		{
+			"quien": "",
+			"texto": "Las puertas de las celdas están abiertas de par en par. Alguien pintó nombres sobre los números."
+		}
+	],
+	"inv_muro_nombres": [
+		{
+			"quien": "",
+			"texto": "Cientos de nombres rayados en el concreto. Algunos ya casi no se leen."
+		}
+	],
+	"inv_muro_nombres_libre": [
+		{
+			"quien": "",
+			"texto": "Cientos de nombres rayados en el concreto. Al pie del muro, la gente dejó flores de papel y velas."
+		}
+	],
+	"paso_comandancia": [
+		{
+			"quien": "",
+			"texto": "Dos soldados bloquean la escalera de la comandancia."
+		}
+	],
+	"guardia_hierro_1": [
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "Alto. Preso fuera de su celda."
+		},
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "Procedimiento: neutralizar."
+		}
+	],
+	"guardia_hierro_2": [
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "Ferro cayó. No importa. Nadie sube a la comandancia."
+		}
+	],
+	"guardia_hierro_1_derrotado": [
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "Informaré a la comandante..."
+		},
+		{
+			"quien": "",
+			"texto": "El sargento retrocede hacia la torre, cojeando."
+		}
+	],
+	"guardia_hierro_2_derrotado": [
+		{
+			"quien": "Soldado",
+			"retrato": "soldado",
+			"texto": "No... Valera me va a..."
+		}
+	],
+	"valera_aparece": [
+		{
+			"quien": "",
+			"texto": "Las puertas de la comandancia se abren con un silbido de aire."
+		},
+		{
+			"quien": "",
+			"texto": "Una mujer de abrigo negro baja la escalera. No tiene prisa."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Tú eres la anomalía."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Cuatro comandantes derrotados por un niño con un collar. Estadísticamente imposible."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Voy a corregir el error."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Valera. La quinta.)"
+		}
+	],
+	"valera_aparece_perdon": [
+		{
+			"quien": "",
+			"texto": "Las puertas de la comandancia se abren con un silbido de aire."
+		},
+		{
+			"quien": "",
+			"texto": "Una mujer de abrigo negro baja la escalera. No tiene prisa."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Tú eres la anomalía."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Y dejaste vivo a Kael. El traidor. Error de principiante."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Voy a corregir los dos errores."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Valera. La quinta.)"
+		}
+	],
+	"valera_aparece_ejecutado": [
+		{
+			"quien": "",
+			"texto": "Las puertas de la comandancia se abren con un silbido de aire."
+		},
+		{
+			"quien": "",
+			"texto": "Una mujer de abrigo negro baja la escalera. No tiene prisa."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Tú eres la anomalía."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Eliminaste a Kael sin dudar. Eficiente. Casi te admiro."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Casi."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Valera. La quinta.)"
+		}
+	],
+	"valera_reto": [
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Reglas de mi arena: Ley Marcial."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Si intentas una curación superior al cincuenta por ciento, mis francotiradores la anulan. Pierdes el turno."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Un error y pierdes a un compañero. Dos errores y pierdes todo."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "..."
+		},
+		{
+			"quien": "",
+			"texto": "Pan no responde. Su cara no tiene expresión. Solo mira."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Comenzamos."
+		}
+	],
+	"valera_reto_otra": [
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Volviste. La anomalía persiste."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Comenzamos."
+		}
+	],
+	"valera_derrotada": [
+		{
+			"quien": "",
+			"texto": "Valera da un paso atrás. Por primera vez, algo se mueve en su cara."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "...Imposible. Calculé cada variable."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "No calculaste a la gente."
+		}
+	],
+	"valera_derrotada_perdon": [
+		{
+			"quien": "",
+			"texto": "Valera da un paso atrás. Por primera vez, algo se mueve en su cara."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "...Imposible. Calculé cada variable."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Kael me dijo que eras la mejor. Pero no calculaste a la gente."
+		}
+	],
+	"valera_fuego": [
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "Francotiradores. Fuego."
+		},
+		{
+			"quien": "",
+			"texto": "..."
+		}
+	],
+	"francotiradores_bajan": [
+		{
+			"quien": "",
+			"texto": "Silencio. En las torres, los francotiradores bajan los rifles."
+		},
+		{
+			"quien": "",
+			"texto": "Uno de ellos se quita el casco. Lleva un collar de control en el cuello. Igual que los trabajadores."
+		},
+		{
+			"quien": "Francotirador",
+			"texto": "Ya no, comandante. Ya no."
+		},
+		{
+			"quien": "Valera",
+			"retrato": "valera",
+			"texto": "..."
+		}
+	],
+	"valera_celda": [
+		{
+			"quien": "",
+			"texto": "Los trabajadores rodean a Valera en silencio. Nadie la toca."
+		},
+		{
+			"quien": "",
+			"texto": "Ella misma camina hasta una celda vacía del Pabellón C. La puerta se cierra con su propio código."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(La quinta.)"
+		}
+	],
+	"fortaleza_levantan_vista": [
+		{
+			"quien": "",
+			"texto": "Por todo el patio, la gente deja de trabajar."
+		},
+		{
+			"quien": "",
+			"texto": "Uno a uno... levantan la vista."
+		}
+	],
+	"celebracion_fortaleza": [
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "¡Miren arriba! ¡El cielo! ¡Miren el cielo!"
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Sáquense los collares. Despacio. Yo ayudo a los que los tienen soldados."
+		},
+		{
+			"quien": "Ari",
+			"retrato": "ari",
+			"texto": "¡PAN! ¡PAN! ¡PAN!"
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(...Me están mirando a mí.)"
+		}
+	],
+	"celebracion_fortaleza_ejecutado": [
+		{
+			"quien": "Tomás",
+			"retrato": "tomas",
+			"texto": "¡Miren arriba! ¡El cielo!"
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Sáquense los collares. Despacio."
+		},
+		{
+			"quien": "",
+			"texto": "La gente aplaude. Pero cuando Pan los mira, algunos bajan la vista otra vez. Por costumbre... o por miedo."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(...)"
+		}
+	],
+	"celebracion_fortaleza_fuerzas": [
+		{
+			"quien": "",
+			"texto": "La mirada de cientos de personas libres le da fuerzas a Pan y a sus compañeros. ¡El ataque de tus criaturas sube un 10%!"
+		},
+		{
+			"quien": "",
+			"texto": "Recibiste 200 monedas, 3 Curas 50%, un Potenciador 70% y el Pase de la Ejecutora. Tus cartas se curaron."
+		}
+	],
+	"fortaleza_libre": [
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Cinco menos. Queda uno."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Marcus."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "El ascensor de carga sube a Cúspide, Pan. Arriba de las nubes. Con el pase de Valera se abre."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Nadie de aquí ha subido nunca. Dicen que allá arriba hay cielo azul... y agua limpia."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "(Agua limpia. El sueño de mamá y papá... en manos del que los mató.)"
+		}
+	],
+	"fortaleza_libre_ejecutado": [
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Cinco menos. Queda uno."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "Marcus."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "El ascensor de carga sube a Cúspide. Con el pase de Valera se abre."
+		},
+		{
+			"quien": "Dra. Ilse",
+			"retrato": "ilse",
+			"texto": "Pan... cuando llegues arriba, acuérdate de esta gente. No todo se arregla destruyendo."
+		},
+		{
+			"quien": "Pan",
+			"retrato": "pan",
+			"texto": "..."
+		}
+	],
+	"ascensor_cerrado": [
+		{
+			"quien": "",
+			"texto": "Un ascensor de carga. Los cables suben y se pierden entre las nubes."
+		},
+		{
+			"quien": "",
+			"texto": "Está cerrado con una reja y un lector de pases. Solo Valera tiene la llave."
+		}
+	],
+	"ascensor_proxima": [
+		{
+			"quien": "",
+			"texto": "El ascensor sube a Cúspide, la ciudad de Marcus."
+		},
+		{
+			"quien": "",
+			"texto": "(Esta parte de la aventura llegará en una próxima versión.)"
 		}
 	]
 }

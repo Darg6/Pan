@@ -803,10 +803,101 @@ def neon_valle():
     sfx_neon_valle()
 
 
+# ---------------------------------------------------------------------------
+# CIUDAD 5: el Cañón Helado y la Fortaleza de Hierro
+# ---------------------------------------------------------------------------
+rng_f = np.random.default_rng(505)
+
+
+def redoble(seg=0.12):
+    """Caja militar seca (tambor de marcha)."""
+    x = pasabajos(rng_f.uniform(-1, 1, int(seg * SR)), 4500) * np.exp(-t_de(seg) * 30)
+    return x + 0.25 * seno(210, seg) * np.exp(-t_de(seg) * 40)
+
+
+def musica_fortaleza():
+    """Fortaleza de Hierro: fría y opresiva. Una marcha lenta de tambor militar, un bajo que no cambia
+    (como una orden repetida) y un pad helado en Re menor (84 bpm)."""
+    negra = 60 / 84
+    compas = negra * 4
+    progresion = [[50, 53, 57], [50, 53, 57], [46, 50, 53], [48, 51, 55], [50, 53, 57], [50, 53, 57], [45, 49, 52], [45, 49, 52]]
+    largo = compas * len(progresion)
+    pista = np.zeros(int(largo * SR) + SR * 2)
+    for i, ac in enumerate(progresion):
+        inicio = i * compas
+        poner(pista, pad([m + 12 for m in ac], compas * 1.3, 650), inicio, 0.16)
+        for k in range(8):   # bajo en corcheas, siempre la misma nota: obediencia
+            b = cuadrada(nota(38), negra * 0.4, 0.5)
+            poner(pista, pasabajos(b, 380) * env(len(b), 0.003, 0.05, 0.6, 0.05), inicio + k * negra / 2, 0.3)
+        for k, v in ((0, 0.55), (1, 0.35), (2, 0.5), (2.5, 0.25), (2.75, 0.3), (3, 0.45)):   # marcha
+            poner(pista, redoble(), inicio + k * negra, v)
+        poner(pista, pasabajos(bombo(0.4), 180), inicio, 0.7)
+        poner(pista, pasabajos(bombo(0.4), 180), inicio + 2 * negra, 0.5)
+    melodia = [62, None, 65, 64, 62, None, 60, None, 58, 60, 62, None, 57, None, None, None,
+               62, None, 65, 67, 69, None, 67, 65, 64, 62, 61, None, 62, None, None, None]
+    for j, m in enumerate(melodia):
+        if m is not None:
+            d = negra * 1.3
+            tono = cuadrada(nota(m), d, 0.25) * 0.5 + triangulo(nota(m), d) * 0.5
+            poner(pista, pasabajos(tono, 1500) * env(len(tono), 0.04, 0.2, 0.6, 0.3), j * negra, 0.13)
+    pista = eco(pista, negra * 1.5, 0.35, 0.3)
+    guardar(bucle_suave(pista[: int(largo * SR) + SR], 1.0), "musica/fortaleza", 0.58)
+
+
+def musica_valera():
+    """Combate contra Valera: implacable y metálico. Doble bombo, golpes de yunque y una alarma
+    que sube en el estribillo (132 bpm, Re menor)."""
+    negra = 60 / 132
+    corchea = negra / 2
+    compas = negra * 4
+    raices = [50, 50, 46, 48, 50, 50, 45, 49]
+    largo = compas * len(raices)
+    pista = np.zeros(int(largo * SR) + SR)
+    for i, raiz in enumerate(raices):
+        inicio = i * compas
+        for k in range(8):
+            m = raiz - 24 + (0 if k % 4 != 3 else 7)
+            b = cuadrada(nota(m), corchea * 0.85, 0.5)
+            poner(pista, pasabajos(b, 700) * env(len(b), 0.002, 0.04, 0.7, 0.03), inicio + k * corchea, 0.45)
+        for k in range(8):
+            poner(pista, bombo(0.2), inicio + k * corchea, 0.55 if k % 2 == 0 else 0.35)
+        for k in (1, 3):
+            poner(pista, redoble(0.16), inicio + k * negra, 0.6)
+        poner(pista, golpe_metal(0.5, 300), inicio, 0.35)
+        if i >= 4:   # alarma
+            d = compas * 0.9
+            f = np.linspace(nota(raiz + 24), nota(raiz + 31), int(d * SR))
+            al = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * env(int(d * SR), 0.2, 0.2, 0.5, 0.3)
+            poner(pista, pasabajos(al, 2200), inicio, 0.06)
+    melodia = [74, 74, 72, 74, 77, 76, 74, 72, 70, 72, 74, None, 69, 70, 72, 73,
+               74, 77, 81, 79, 77, 76, 74, None, 73, 74, 76, 77, 76, 74, 73, None]
+    for j, m in enumerate(melodia):
+        if m is not None:
+            d = negra * 0.95
+            tono = cuadrada(nota(m), d, 0.5)
+            poner(pista, pasabajos(tono, 2600) * env(len(tono), 0.01, 0.08, 0.6, 0.1), j * negra, 0.15)
+    guardar(pista[: int(largo * SR)], "musica/valera", 0.6)
+
+
+def sfx_fortaleza():
+    # disparo (los francotiradores de las torres): un estallido seco con eco entre los muros
+    seg = 1.2
+    x = rng_f.uniform(-1, 1, int(seg * SR)) * np.exp(-t_de(seg) * 9)
+    x = pasabajos(x, 2500) + 0.6 * bombo(seg) * 0.8
+    x = eco(x, 0.18, 0.3, 0.35)
+    guardar(x, "sfx/disparo", 0.75)
+
+
+def fortaleza():
+    musica_fortaleza()
+    musica_valera()
+    sfx_fortaleza()
+
+
 if __name__ == "__main__":
     import sys
     if "solo_nuevos" in sys.argv:   # python3 generar_audio.py solo_nuevos  (no vuelve a codificar lo de antes)
-        neon_valle()
+        fortaleza()
         print("Audio nuevo listo en", AUDIO)
         sys.exit(0)
     musica_recuerdo()
@@ -818,4 +909,5 @@ if __name__ == "__main__":
     bastion()
     sumidero()
     neon_valle()
+    fortaleza()
     print("Audio listo en", AUDIO)

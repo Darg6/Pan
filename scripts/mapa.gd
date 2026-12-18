@@ -149,6 +149,15 @@ const AMBIENTACION := {
 	# Valle Ceniza: melancólico pero en paz. Si Pan ejecuta a Kael, el valle se vuelve frío y callado.
 	"valle_ceniza": { "musica": "valle", "ambiente": "bosque", "tinte": Color(0.95, 0.9, 0.86), "particulas": "nieve",
 		"tinte_si": { "kael_ejecutado": Color(0.62, 0.62, 0.7) }, "musica_si": { "kael_ejecutado": "" } },
+	# El Cañón Helado: viento que corta y nieve de verdad, luz azulada
+	"canon_helado": { "musica": "paramo", "ambiente": "viento", "tinte": Color(0.84, 0.9, 1.0), "particulas": "nieve" },
+	# La Fortaleza de Hierro: gris y frío, marcha militar y altavoces que dan órdenes. Al liberarla, la luz se entibia.
+	"fortaleza_hierro": { "musica": "fortaleza", "ambiente": "viento", "tinte": Color(0.78, 0.82, 0.92), "particulas": "nieve",
+		"tinte_si": { "fortaleza_liberada": Color(0.95, 0.92, 0.9) }, "musica_si": { "fortaleza_liberada": "valle" },
+		"anuncios_hasta": "fortaleza_liberada",
+		"anuncios": ["ALTAVOZ: TRABAJADOR. NO LEVANTE LA VISTA.", "ALTAVOZ: CUOTA DIARIA: CIENTO VEINTE PIEZAS. SIN EXCEPCIONES.",
+			"ALTAVOZ: HABLAR EN FILA ES INSUBORDINACIÓN.", "ALTAVOZ: LA LEY ES LA LEY. LA EJECUTORA LA CUMPLE.",
+			"ALTAVOZ: TOQUE DE QUEDA AL APAGARSE LOS FOCOS. LOS FOCOS NO SE APAGAN."] },
 }
 
 # ---------------------------------------------------------------------------

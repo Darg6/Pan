@@ -858,5 +858,147 @@
    3,
    true
   ]
+ },
+ "hierro": {
+  "nieve_1": [
+   0,
+   0,
+   false
+  ],
+  "nieve_2": [
+   1,
+   0,
+   false
+  ],
+  "nieve_3": [
+   2,
+   0,
+   false
+  ],
+  "sendero_1": [
+   3,
+   0,
+   false
+  ],
+  "sendero_2": [
+   4,
+   0,
+   false
+  ],
+  "hielo": [
+   5,
+   0,
+   false
+  ],
+  "nieve_alta_1": [
+   6,
+   0,
+   false
+  ],
+  "nieve_alta_2": [
+   7,
+   0,
+   false
+  ],
+  "roca": [
+   0,
+   1,
+   true
+  ],
+  "roca_top": [
+   1,
+   1,
+   true
+  ],
+  "concreto_1": [
+   2,
+   1,
+   false
+  ],
+  "concreto_2": [
+   3,
+   1,
+   false
+  ],
+  "linea": [
+   4,
+   1,
+   false
+  ],
+  "rejilla": [
+   5,
+   1,
+   false
+  ],
+  "rieles": [
+   6,
+   1,
+   false
+  ],
+  "muro_top": [
+   7,
+   1,
+   true
+  ],
+  "muro": [
+   0,
+   2,
+   true
+  ],
+  "muro_ventana": [
+   1,
+   2,
+   true
+  ],
+  "alambre": [
+   2,
+   2,
+   true
+  ],
+  "alambre_patio": [
+   3,
+   2,
+   true
+  ],
+  "cajas": [
+   4,
+   2,
+   true
+  ],
+  "barril": [
+   5,
+   2,
+   true
+  ],
+  "pino": [
+   6,
+   2,
+   true
+  ],
+  "escombro": [
+   7,
+   2,
+   true
+  ],
+  "banco": [
+   0,
+   3,
+   true
+  ],
+  "puerta": [
+   1,
+   3,
+   true
+  ],
+  "perrera_1": [
+   2,
+   3,
+   false
+  ],
+  "perrera_2": [
+   3,
+   3,
+   false
+  ]
  }
 }

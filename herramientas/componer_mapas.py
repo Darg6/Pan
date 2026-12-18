@@ -19,6 +19,7 @@ Leyenda extra de Bastión de Óxido (ciudad 1):
   D E  puerta de contenedor rojo / azul    w e  ventana de contenedor rojo / azul    L  farol
   b  cinta transportadora    l  charco de aceite    g  fondo seco del puerto    x  reja con púas
 """
+import math
 import os
 import random
 
@@ -703,3 +704,106 @@ for _ in range(34):
         vc[y][x] = r.choice("Ttry")
 guardar("valle_ceniza.txt", vc)
 print("Mapas de las Ciudades 3 y 4 escritos")
+
+
+# ---------------------------------------------------------------------------
+# EL CAÑÓN HELADO (camino de Valle Ceniza a la Fortaleza de Hierro). Atlas "hierro":
+#   . nieve   _ sendero pisado   i hielo   h nieve alta (criaturas)   # roca con nieve   R roca
+#   P pino nevado   e escombro   k cajas   o barril   x alambre de púas
+# Se entra por el sur (desde el valle) y se sube hacia el norte, hasta el portón de la Fortaleza.
+# ---------------------------------------------------------------------------
+r = random.Random(6606)
+CW, CH = 44, 60
+ch = grilla(CW, CH, ".")
+# paredes del cañón: se angostan y se abren mientras sube
+for y in range(CH):
+    izq = 3 + int(3 * math.sin(y / 7.0)) + (2 if 20 < y < 34 else 0)
+    der = CW - 4 - int(3 * math.cos(y / 6.0)) - (2 if 36 < y < 48 else 0)
+    g_rect(ch, 0, y, izq, y, "#")
+    g_rect(ch, der, y, CW - 1, y, "#")
+    ch[y][izq] = "R" if y % 3 else "#"
+g_rect(ch, 0, 0, CW - 1, 1, "#")
+# el sendero: sube zigzagueando desde el sur (x 21-22) hasta el portón (x 21-22)
+def sendero_c(pts):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        g_rect(ch, min(x0, x1), min(y0, y1), max(x0, x1) + 1, max(y0, y1) + 1, "_")
+sendero_c([(21, CH - 1), (21, 50), (14, 50), (14, 38), (28, 38), (28, 26), (16, 26), (16, 16), (21, 16), (21, 2)])
+# lagunas congeladas y nieve alta (aquí cazan los Lobos, las Aves y los Cazadores)
+for (cx, cy, rx, ry) in ((29, 52, 5, 2), (8, 30, 3, 2), (33, 18, 4, 2)):
+    g_blob(ch, r, cx, cy, rx, ry, "i", ".")
+for (cx, cy, rx, ry) in ((10, 44, 5, 3), (33, 44, 5, 3), (22, 31, 5, 3), (10, 21, 4, 3), (31, 10, 5, 3), (10, 8, 4, 2)):
+    g_blob(ch, r, cx, cy, rx, ry, "h", ".")
+for _ in range(40):
+    x, y = r.randrange(4, CW - 4), r.randrange(3, CH - 2)
+    if ch[y][x] == ".":
+        ch[y][x] = r.choice("PPPee")
+# el puesto de control abandonado (campamento de Mateo) y cajas de la Organización
+for (x, y) in ((25, 47), (26, 47), (5, 36), (36, 30)):
+    ch[y][x] = r.choice("ko")
+# frente al portón: patio de nieve pisada y alambre de púas
+g_rect(ch, 12, 2, 31, 7, "_")
+g_rect(ch, 6, 8, 18, 8, "x"); g_rect(ch, 25, 8, 37, 8, "x")
+for y in range(2, 8):
+    for x in range(4, 12):
+        if ch[y][x] == ".":
+            ch[y][x] = "x" if x == 11 else "."
+    for x in range(32, CW - 4):
+        if ch[y][x] == ".":
+            ch[y][x] = "x" if x == 32 else "."
+guardar("canon_helado.txt", ch)
+
+
+# ---------------------------------------------------------------------------
+# LA FORTALEZA DE HIERRO (Ciudad 5). Atlas "hierro" (misma leyenda) y además:
+#   c , concreto (, con nieve)   - línea amarilla   r rejilla   = rieles   M muro (arriba)   W w muro (con ventana)
+#   X alambre en el patio   b banco de trabajo   D puerta de acero   p q perreras (criaturas)
+# Las construcciones grandes (taller, pabellón, comandancia, torres...) las pone construir_proyecto.gd.
+# ---------------------------------------------------------------------------
+r = random.Random(7707)
+FW, FH = 60, 48
+fo = grilla(FW, FH, "c")
+g_manchas(fo, r, 0, 0, FW - 1, FH - 1, ",", 0.18, "c")
+# muralla exterior
+g_rect(fo, 0, 0, FW - 1, 0, "M"); g_rect(fo, 0, 1, FW - 1, 1, "W")
+g_rect(fo, 0, 0, 1, FH - 1, "M"); g_rect(fo, FW - 2, 0, FW - 1, FH - 1, "M")
+g_rect(fo, 0, FH - 2, FW - 1, FH - 2, "M"); g_rect(fo, 0, FH - 1, FW - 1, FH - 1, "W")
+for x in range(3, FW - 3, 6):
+    fo[1][x] = "w"
+# entrada por el desagüe (sur)
+g_rect(fo, 29, FH - 2, 30, FH - 1, "r")
+# muro interior entre el patio de entrada y el patio de formación (con su portón abierto)
+g_rect(fo, 2, 36, FW - 3, 36, "M"); g_rect(fo, 2, 37, FW - 3, 37, "W")
+g_rect(fo, 27, 36, 32, 37, "-")
+for x in range(4, FW - 4, 5):
+    if fo[37][x] == "W":
+        fo[37][x] = "w"
+# patio de entrada (sur): rieles del camión de suministros y cajas
+g_rect(fo, 26, 38, 26, FH - 3, "="); g_rect(fo, 33, 38, 33, FH - 3, "=")
+for (x, y) in ((4, 40), (5, 40), (4, 41), (20, 44), (40, 39), (41, 39), (54, 41)):
+    fo[y][x] = r.choice("koo")
+g_rect(fo, 2, 38, 2, FH - 3, "c")
+# patio de formación (centro): líneas amarillas donde forman los presos
+g_rect(fo, 20, 14, 39, 34, "c")
+for y in (18, 24, 30):
+    g_rect(fo, 22, y, 37, y, "-")
+fo[34][29] = "r"; fo[14][21] = "r"; fo[14][38] = "r"
+# taller (oeste): bancos de trabajo
+for y in (29, 32):
+    for x in range(4, 18, 4):
+        fo[y][x] = "b"; fo[y][x + 1] = "b"
+g_rect(fo, 2, 17, 19, 17, "X")
+# pabellón de celdas y enfermería (este)
+g_rect(fo, 40, 17, FW - 3, 17, "X")
+# perreras de Valera (noroeste): aquí sus bestias andan sueltas
+g_rect(fo, 2, 2, 15, 12, "p")
+g_manchas(fo, r, 2, 2, 15, 12, "q", 0.2, "p")
+g_rect(fo, 16, 2, 16, 12, "X"); fo[7][16] = "p"; fo[8][16] = "p"
+g_rect(fo, 2, 13, 16, 13, "X")
+# frente a la comandancia (norte-centro) y el ascensor de carga (noreste)
+g_rect(fo, 24, 2, 35, 13, "c")
+g_rect(fo, 44, 2, 57, 13, "c")
+g_rect(fo, 50, 3, 51, 12, "=")
+for (x, y) in ((40, 4), (41, 4), (19, 6), (37, 9), (56, 14), (3, 15)):
+    fo[y][x] = r.choice("ko")
+guardar("fortaleza_hierro.txt", fo)
+print("Mapas de la Ciudad 5 escritos")
