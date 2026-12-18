@@ -90,7 +90,7 @@ Entra por el portón de contenedores (al noreste de la Superficie).
 - **Criaturas nuevas**: Enjambre Mecánico (vertedero), Bailarina Eléctrica y Gusano Devorador
   (dunas) y el Titán de Chatarra de Rictus.
 - **Jefe**: dos reclutas en la Avenida del Impuesto y Rictus en su trono. Su Grito de Guerra
-  cura a sus bestias cada 3 turnos.
+  cura un poco a sus bestias cada 4 turnos.
 - **Al salvar la ciudad** la gente te aplaude en la plaza y te da fuerzas: +10% de ataque para
   siempre en todas tus criaturas. También se abre la **salida este** (los vecinos quitan la
   barricada).

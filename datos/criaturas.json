@@ -247,7 +247,7 @@
 			"pasiva": "sin_infeccion",
 			"hp": 105,
 			"ataque": 46,
-			"defensa": 72,
+			"defensa": 55,
 			"velocidad": 15,
 			"evasion": 0.0,
 			"facilidad_captura": 0.35,
