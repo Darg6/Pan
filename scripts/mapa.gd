@@ -158,6 +158,20 @@ const AMBIENTACION := {
 		"anuncios": ["ALTAVOZ: TRABAJADOR. NO LEVANTE LA VISTA.", "ALTAVOZ: CUOTA DIARIA: CIENTO VEINTE PIEZAS. SIN EXCEPCIONES.",
 			"ALTAVOZ: HABLAR EN FILA ES INSUBORDINACIÓN.", "ALTAVOZ: LA LEY ES LA LEY. LA EJECUTORA LA CUMPLE.",
 			"ALTAVOZ: TOQUE DE QUEDA AL APAGARSE LOS FOCOS. LOS FOCOS NO SE APAGAN."] },
+	# Cúspide: la utopía robada. Cielo azul de verdad, aire limpio (sin ceniza), mármol y oro.
+	# Los altavoces dorados tocan música clásica y anuncios amables... hasta que Marcus cae.
+	"cuspide": { "musica": "cuspide", "ambiente": "viento", "tinte": Color(1.0, 0.98, 0.94),
+		"luces": { "farol": Color(1.0, 0.88, 0.55) }, "cada_luz": 1,
+		"musica_si": { "juego_terminado": "valle" },
+		"anuncios_hasta": "juego_terminado",
+		"anuncios": ["ALTAVOZ: Buenos días, Cúspide. El cielo de hoy: azul perfecto, cortesía del Benefactor.",
+			"ALTAVOZ: Recuerden: la gente de abajo eligió el barro. Ustedes eligieron la excelencia.",
+			"ALTAVOZ: El agua de la fuente es pura. Por favor, no la compartan.",
+			"ALTAVOZ: El ascensor de carga es solo para mercancía. Y para la mercancía de abajo.",
+			"ALTAVOZ: El Benefactor les desea un día sin preocupaciones."] },
+	# La Aguja del Alba: la sala del trono, dorada y silenciosa
+	"aguja_del_alba": { "musica": "", "ambiente": "viento", "tinte": Color(1.0, 0.94, 0.84),
+		"tinte_si": { "juego_terminado": Color(0.96, 0.96, 1.0) } },
 }
 
 # ---------------------------------------------------------------------------

@@ -111,9 +111,14 @@ func fortaleza() -> void:
 	r.revisar(Juego.flag("fortaleza_liberada"), "Fortaleza liberada")
 	r.revisar(Juego.tiene_objeto("pase_valera"), "Tiene el Pase de Valera")
 	await r.tocar("Trabajador1")
-	await r.tocar("InvAscensor")
+	m = await r.tocar("InvAscensor")
+	r.revisar(m != null and m.nombre_mapa == "cuspide", "El ascensor de carga sube a Cúspide")
+	r.bot.elecciones = [0]
+	m = await r.tocar("Ascensor")
+	r.revisar(m != null and m.nombre_mapa == "fortaleza_hierro", "Y baja otra vez a la Fortaleza")
 	# De vuelta por el desagüe y el cañón hasta el valle
 	Engine.remove_meta("sin_focos")
+	m = await r.ir(FORTALEZA, "Patio")
 	m = await r.tocar("SalidaSur")
 	r.revisar(m != null and m.nombre_mapa == "canon_helado", "Sale por el desagüe al cañón")
 	m = await r.tocar("SalidaSur")
@@ -317,3 +322,240 @@ func foto_menu() -> void:
 	await _esperar(0.5)
 	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/fotos")
 	r.get_viewport().get_texture().get_image().save_png(OS.get_user_data_dir() + "/fotos/menu_prueba.png")
+
+
+const CUSPIDE := "res://escenas/mapas/cuspide.tscn"
+const AGUJA := "res://escenas/mapas/aguja_del_alba.tscn"
+
+
+## Ciudad 6 completa (Kael perdonado): ascensor, Cúspide, Olmo, guardias, Marcus, el final A y el post-juego.
+func cuspide() -> void:
+	Juego.preparar_prueba(6)
+	var m = await r.quieto()
+	r.revisar(m != null and m.nombre_mapa == "fortaleza_hierro", "La prueba de la Ciudad 6 empieza en la Fortaleza")
+	m = await r.tocar("InvAscensor")
+	r.revisar(m != null and m.nombre_mapa == "cuspide", "El ascensor sube a Cúspide")
+	r.revisar(Juego.flag("cuspide_visitada"), "Escena de llegada a Cúspide")
+	r.revisar("Aguja" in Juego.mision, "Misión: subir a la Aguja (%s)" % Juego.mision)
+	r.revisar(Juego.lugar_descanso.get("mapa", "") == CUSPIDE, "Descanso en la fuente de Cúspide")
+	Juego.bonus_ataque = 3.0
+	for n in ["Elite1", "Elite2", "Elite3", "Elite4", "Nino", "Sirviente1", "InvPlaca", "InvAltavoz", "InvInvernadero", "InvMirador", "InvFuente"]:
+		await r.tocar(n)
+	r.revisar(not r.mapa().get_node("Entidades/Semillas").visible, "Las semillas no se ven antes de hablar con Olmo")
+	await r.tocar("Olmo")
+	r.revisar(Juego.mision_activa("semillas_eve"), "Misión de Olmo activa")
+	r.revisar(r.mapa().get_node("Entidades/Semillas").visible, "Aparecen las semillas en el jardín")
+	await r.tocar("Semillas")
+	r.revisar(Juego.tiene_objeto("semillas_eve"), "Encontró las Semillas de Eve")
+	var curas := int(Juego.objetos.get("cura_80", 0))
+	await r.tocar("Olmo")
+	r.revisar(Juego.mision_completa("semillas_eve"), "Le llevó las semillas a Olmo")
+	r.revisar(int(Juego.objetos.get("cura_80", 0)) == mini(curas + 2, Juego.max_objeto("cura_80")), "Olmo dio 2 Curas 80%")
+	r.bot.compras = ["cura_80"]
+	await r.tocar("Tendero")
+	# Guardias y la puerta
+	await r.tocar("PasoAguja")
+	r.revisar(Juego.flag("guardia_alba_1_derrotado"), "Venció al Centinela Áureo")
+	await r.tocar("PuertaAguja")
+	r.revisar(Juego.flag("guardia_alba_2_derrotado"), "Venció al Centinela Solar")
+	m = await r.tocar("PuertaAguja")
+	r.revisar(Juego.flag("aguja_abierta"), "La puerta se abrió con los Códigos de Kael")
+	r.revisar(m != null and m.nombre_mapa == "aguja_del_alba", "Entró a la Aguja del Alba")
+	# Marcus
+	r.bot.elecciones = [2]
+	Juego.dormir()
+	await r.tocar("Encuentro")
+	r.revisar(Juego.flag("marcus_hablo"), "Marcus habló y le ofreció el trono")
+	if not Juego.flag("juego_terminado"):
+		print("   (el bot perdió contra Marcus; reintenta)")
+		for intento in 3:
+			Juego.dormir()
+			var mm = r.mapa()
+			if mm == null or mm.scene_file_path != AGUJA:
+				await r.ir(AGUJA, "Trono")
+			await r.tocar("Marcus")
+			if Juego.flag("juego_terminado"):
+				break
+	m = r.mapa()
+	r.revisar(Juego.flag("marcus_derrotado") and Juego.flag("juego_terminado"), "Venció a Marcus y vio el final")
+	r.revisar(not Juego.flag("final_b"), "Final A (Kael perdonado)")
+	r.revisar(m != null and m.nombre_mapa == "cuspide", "Después de los créditos vuelve a Cúspide")
+	r.revisar(Juego.flag("postjuego_visto"), "Escena del post-juego")
+	r.revisar("colección" in Juego.mision, "Misión del post-juego (%s)" % Juego.mision)
+	r.revisar(Juego.guardar(), "Guarda en el post-juego")
+	# Todo responde después del final
+	for n in ["Elite1", "Elite2", "Elite3", "Elite4", "Nino", "Sirviente1", "InvPlaca", "InvAltavoz", "InvInvernadero", "InvMirador", "Olmo", "InvFuente"]:
+		await r.tocar(n)
+	m = await r.tocar("PuertaAguja")
+	r.revisar(m != null and m.nombre_mapa == "aguja_del_alba", "Se puede volver a la Aguja")
+	r.revisar(not m.get_node("Entidades/Marcus").visible, "Marcus ya no está")
+	await r.tocar("Encuentro")
+	await r.tocar("InvTrono")
+	m = await r.tocar("SalidaSur")
+	r.revisar(m != null and m.nombre_mapa == "cuspide", "Sale de la Aguja")
+	r.bot.elecciones = [0]
+	m = await r.tocar("Ascensor")
+	r.revisar(m != null and m.nombre_mapa == "fortaleza_hierro", "Baja a la Fortaleza en el post-juego")
+	m = await r.tocar("InvAscensor")
+	r.revisar(m != null and m.nombre_mapa == "cuspide", "Sube otra vez a Cúspide")
+
+
+## Si Pan ejecutó a Kael: otra bienvenida de Marcus, la puerta con los códigos y el final B.
+func cuspide_ejecutado() -> void:
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	Juego.flags.erase("kael_perdonado")
+	Juego.flags["kael_ejecutado"] = true
+	Juego.bonus_ataque = 3.0
+	await r.tocar("InvAscensor")
+	await r.tocar("Elite2")
+	await r.tocar("PuertaAguja")
+	await r.tocar("PuertaAguja")
+	var m = await r.tocar("PuertaAguja")
+	r.revisar(m != null and m.nombre_mapa == "aguja_del_alba", "Entró a la Aguja")
+	r.bot.elecciones = [0]
+	for intento in 3:
+		Juego.dormir()
+		await r.tocar("Marcus")
+		if Juego.flag("juego_terminado"):
+			break
+		await r.ir(AGUJA, "Trono")
+	r.revisar(Juego.flag("final_b"), "Final B (Kael ejecutado)")
+	m = r.mapa()
+	r.revisar(m != null and m.nombre_mapa == "cuspide" and Juego.flag("postjuego_visto"), "Post-juego en Cúspide")
+	for n in ["Elite2", "Elite3", "Nino", "Sirviente1", "Olmo"]:
+		await r.tocar(n)
+
+
+## Sin códigos de Kael ni Olmo: la puerta no abre. Con Olmo: el pasaje de servicio.
+func puerta_sin_codigos() -> void:
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	Juego.objetos.erase("codigos_capital")
+	Juego.bonus_ataque = 3.0
+	await r.tocar("InvAscensor")
+	await r.tocar("PuertaAguja")
+	await r.tocar("PuertaAguja")
+	var m = await r.tocar("PuertaAguja")
+	r.revisar(m.nombre_mapa == "cuspide" and not Juego.flag("aguja_abierta"), "Sin códigos la puerta no abre")
+	await r.tocar("Olmo")
+	m = await r.tocar("PuertaAguja")
+	r.revisar(m.nombre_mapa == "aguja_del_alba", "Con el pasaje de Olmo entra a la Aguja")
+
+
+## El post-juego: las bestias del mirador solo aparecen después del final, y la colección cuenta bien.
+func postjuego() -> void:
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	var m = await r.ir(CUSPIDE, "Fuente")
+	var zona = m.get_node_or_null("Zonas/Mirador")
+	if zona == null:
+		zona = m.find_child("Mirador", true, false)
+	r.revisar(zona != null, "Existe la zona del mirador")
+	if zona:
+		var punto: Vector2 = zona.global_position + Vector2(8, 8)
+		r.revisar(not zona.contiene(punto), "Antes del final no hay bestias en el mirador")
+		Juego.flags["juego_terminado"] = true
+		r.revisar(zona.contiene(punto), "Después del final aparecen bestias en el mirador")
+	var antes := Juego.especies_atrapadas()
+	Juego.agregar_carta("heraldo_del_alba")
+	r.revisar(Juego.especies_atrapadas() == antes + 1, "La colección cuenta una especie nueva (%d → %d)" % [antes, Juego.especies_atrapadas()])
+	var i := Juego.indice_carta("heraldo_del_alba")
+	Juego.mochila.remove_at(i)
+	r.revisar(Juego.especies_atrapadas() == antes + 1, "Vender o soltar la carta no la borra de la colección")
+
+
+## Equilibrio: Marcus contra el equipo de prueba de la Ciudad 6, SIN ataque extra.
+func marcus_sin_ayuda() -> void:
+	var ganadas := 0
+	var vistas := {}
+	var claves := {
+		"humo": "humo", "candado": "candado", "piedra": "de piedra", "vapor": "vapor", "heraldo": "heraldo",
+		"purificadora": "luz purificadora", "manipulacion": "manipulación", "frenesi": "frenesí", "espejo": "refleja",
+	}
+	var veces := int(OS.get_environment("VECES")) if OS.get_environment("VECES") != "" else 6
+	for n in veces:
+		Juego.preparar_prueba(6)
+		await r.quieto()
+		for f in ["cuspide_visitada", "aguja_abierta", "guardia_alba_1_derrotado", "guardia_alba_2_derrotado", "marcus_hablo", "aguja_visitada"]:
+			Juego.flags[f] = true
+		Juego.flags.erase("juego_terminado")
+		await r.ir(AGUJA, "Trono")
+		r.bot.registrar_mensajes = true
+		r.bot.mensajes.clear()
+		await r.tocar("Marcus")
+		var gano := Juego.flag("marcus_derrotado")
+		if gano:
+			ganadas += 1
+		for k in claves:
+			for msj in r.bot.mensajes:
+				if claves[k] in msj.to_lower():
+					vistas[k] = true
+					break
+		print("   pelea %d: %s (%d mensajes)" % [n + 1, "GANA" if gano else "pierde", r.bot.mensajes.size()])
+	print("   Marcus sin ayuda: el bot gana %d de %d" % [ganadas, veces])
+	print("   mecánicas vistas: ", vistas.keys())
+	for msj in r.bot.mensajes:
+		print("     | ", msj)
+	r.revisar(vistas.has("heraldo"), "Sale el Heraldo del Alba")
+
+
+## Toca todo lo que se puede tocar en Cúspide y la Aguja, antes y después del final.
+func cuspide_todo() -> void:
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	Juego.bonus_ataque = 3.0
+	r.bot.elecciones = [1]
+	for terminado in [false, true]:
+		if terminado:
+			for f in ["guardia_alba_1_derrotado", "guardia_alba_2_derrotado", "marcus_derrotado", "juego_terminado", "aguja_abierta", "cuspide_visitada"]:
+				Juego.flags[f] = true
+		await _tocar_todo(CUSPIDE, "Fuente", ["Ascensor", "PuertaAguja", "GuardiaAlba1", "GuardiaAlba2", "PasoAguja"])
+		await _tocar_todo(AGUJA, "Sur", ["Marcus", "Encuentro", "SalidaSur"])
+
+
+## Fotos de Cúspide, la Aguja y el final (correr SIN --headless, con xvfb-run).
+func fotos_cuspide() -> void:
+	Engine.time_scale = 1.0
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	for f in ["cuspide_visitada", "aguja_visitada"]:
+		Juego.flags[f] = true
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/fotos")
+	var lugares := [
+		[CUSPIDE, "Ascensor", Vector2(27.5, 38)], [CUSPIDE, "Fuente", Vector2(27.5, 25)], [CUSPIDE, "Aguja", Vector2(27.5, 11)],
+		[CUSPIDE, "Fuente", Vector2(45, 33)], [CUSPIDE, "Fuente", Vector2(12, 25)], [CUSPIDE, "Fuente", Vector2(45, 8)],
+		[AGUJA, "Sur", Vector2(14.5, 18)], [AGUJA, "Sur", Vector2(14.5, 9)],
+	]
+	var n := 0
+	for l in lugares:
+		var m = r.mapa()
+		if m == null or m.scene_file_path != l[0]:
+			m = await r.ir(l[0], l[1])
+		m.pan.global_position = Vector2(l[2].x * 16 + 8, l[2].y * 16 + 8)
+		m.pan.get_node("Camara").reset_smoothing()
+		await _esperar(1.2)
+		n += 1
+		var img: Image = r.get_viewport().get_texture().get_image()
+		img.save_png(OS.get_user_data_dir() + "/fotos/c6_%02d_%s.png" % [n, m.nombre_mapa])
+		print("   foto ", n, " ", m.nombre_mapa)
+
+
+## Fotos del final (A o B según la variable FINAL=b) y de la ilustración de llegada a Cúspide.
+func fotos_final() -> void:
+	Engine.time_scale = 1.0
+	Juego.preparar_prueba(6)
+	await r.quieto()
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir() + "/fotos")
+	if OS.get_environment("FINAL") == "b":
+		Juego.flags.erase("kael_perdonado")
+		Juego.flags["kael_ejecutado"] = true
+	Juego.flags["final_b"] = Juego.flag("kael_ejecutado")
+	Juego.cambiar_escena("res://escenas/final.tscn")
+	var n := 0
+	while r.mapa() == null and n < 60:
+		await _esperar(1.5)
+		n += 1
+		var img: Image = r.get_viewport().get_texture().get_image()
+		img.save_png(OS.get_user_data_dir() + "/fotos/final_%02d.png" % n)
+	r.revisar(r.mapa() != null and r.mapa().nombre_mapa == "cuspide", "El final termina en Cúspide")

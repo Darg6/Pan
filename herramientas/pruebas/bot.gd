@@ -111,8 +111,8 @@ func _jugar_combate(c: Node) -> void:
 func _decidir(c: Node) -> Dictionary:
 	var a: Dictionary = c.aliado
 	var e: Dictionary = c.enemigo
-	# Curarse en rojo (solo curas que la Ley Marcial permite)
-	if a["hp"] < a["hp_max"] * 0.3:
+	# Curarse en rojo (solo curas que la Ley Marcial permite; con la Gárgola en el campo no sirve: el Candado)
+	if a["hp"] < a["hp_max"] * 0.3 and e.get("pasiva", "") != "candado":
 		for id in ["cura_50", "cura_40", "cura_80", "racion"]:
 			if Juego.tiene_objeto(id) and not (c.get("_ley_marcial") and float(Juego.OBJETOS[id]["valor"]) > 0.5):
 				return { "tipo": "objeto", "id": id }

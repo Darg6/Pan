@@ -894,10 +894,170 @@ def fortaleza():
     sfx_fortaleza()
 
 
+# ---------------------------------------------------------------------------
+# Ciudad 6 (Cúspide y Marcus) y los finales
+# ---------------------------------------------------------------------------
+rng_c = np.random.default_rng(66)
+
+
+def clave(m, seg):
+    """Clavecín: cuerda pulsada brillante que se apaga rápido."""
+    f = nota(m)
+    x = cuadrada(f, seg, 0.3) * 0.5 + triangulo(f * 2, seg) * 0.3 + seno(f * 3, seg) * 0.15
+    return pasabajos(x, 3200) * campana(int(seg * SR), 5.0)[: len(x)]
+
+
+def organo(acorde, seg, corte=1400):
+    x = np.zeros(int(seg * SR))
+    for m in acorde:
+        for armonico, v in ((1, 0.6), (2, 0.3), (4, 0.12)):
+            x += seno(nota(m) * armonico, seg) * v
+    return pasabajos(x, corte) * env(len(x), 0.08, 0.1, 0.9, 0.3)
+
+
+def musica_cuspide():
+    """Cúspide: un minueto elegante de clavecín y cuerdas (Re mayor, 3/4, 96 bpm). Es bonito...
+    demasiado bonito: cada tanto aparece una nota que no encaja, como si algo estuviera mal."""
+    negra = 60 / 96
+    compas = negra * 3
+    progresion = [[62, 66, 69], [59, 62, 66], [55, 59, 62], [57, 61, 64], [62, 66, 69], [55, 59, 62], [57, 61, 64], [62, 66, 69]]
+    largo = compas * len(progresion) * 2
+    pista = np.zeros(int(largo * SR) + SR * 2)
+    for i, ac in enumerate(progresion * 2):
+        inicio = i * compas
+        poner(pista, pad(ac, compas * 1.2, 1100), inicio, 0.1)
+        poner(pista, clave(ac[0] - 24, negra), inicio, 0.3)
+        for k in (1, 2):
+            for m in ac[1:]:
+                poner(pista, clave(m - 12, negra * 0.8), inicio + k * negra, 0.1)
+    melodia = [74, 76, 78, 79, 78, 76, 74, None, 71, 73, 74, 76, 74, 73, 71, None,
+               79, 78, 76, 74, 73, 71, 69, 70, 71, 73, 74, 76, 74, None, None, None]
+    corchea = negra / 2
+    for vuelta in range(2):
+        for j, m in enumerate(melodia):
+            if m is None:
+                continue
+            if vuelta == 1 and j == 23:
+                m = 68   # la nota que no encaja
+            poner(pista, clave(m, corchea * 1.6), vuelta * largo / 2 + j * corchea * 1.5, 0.15)
+    pista = eco(pista, negra, 0.25, 0.25)
+    guardar(bucle_suave(pista[: int(largo * SR) + SR], 1.0), "musica/cuspide", 0.55)
+
+
+def musica_marcus():
+    """Combate contra Marcus: el jefe final. Órgano solemne, coro de pads y una batería que no para
+    (Si menor, 128 bpm). Empieza majestuoso y se vuelve desesperado."""
+    negra = 60 / 128
+    corchea = negra / 2
+    compas = negra * 4
+    progresion = [[47, 50, 54], [43, 47, 50], [45, 49, 52], [42, 46, 49], [47, 50, 54], [43, 47, 50], [40, 43, 47], [42, 46, 49]]
+    largo = compas * len(progresion) * 2
+    pista = np.zeros(int(largo * SR) + SR * 2)
+    for i, ac in enumerate(progresion * 2):
+        inicio = i * compas
+        poner(pista, organo([m + 12 for m in ac], compas), inicio, 0.22)
+        poner(pista, pad([m + 24 for m in ac], compas * 1.1, 1300), inicio, 0.1)
+        for k in range(8):
+            m = ac[0] - 12 + (12 if k % 2 else 0)
+            b = cuadrada(nota(m), corchea * 0.8, 0.5)
+            poner(pista, pasabajos(b, 600) * env(len(b), 0.002, 0.04, 0.6, 0.03), inicio + k * corchea, 0.35)
+        for k in (0, 1.5, 2, 3.5):
+            poner(pista, bombo(0.25), inicio + k * negra, 0.6)
+        for k in (1, 3):
+            poner(pista, caja(), inicio + k * negra, 0.5)
+        for k in range(8):
+            poner(pista, platillo(), inicio + k * corchea, 0.12)
+        if i >= 8:   # segunda vuelta: campanas
+            poner(pista, seno(nota(ac[0] + 24), 1.5) * campana(int(1.5 * SR), 2.0), inicio, 0.12)
+    melodia = [71, None, 74, 73, 71, 69, 71, None, 67, None, 69, 71, 69, 66, None, None,
+               71, 74, 78, 76, 74, 73, 74, None, 76, 74, 73, 71, 70, 71, 73, None]
+    for vuelta in range(2):
+        for j, m in enumerate(melodia):
+            if m is None:
+                continue
+            d = negra * 0.95
+            tono = cuadrada(nota(m + 12 * vuelta), d, 0.25) * 0.5 + triangulo(nota(m), d) * 0.5
+            poner(pista, pasabajos(tono, 2400) * env(len(tono), 0.01, 0.1, 0.6, 0.15), vuelta * largo / 2 + j * negra, 0.14)
+    guardar(pista[: int(largo * SR)], "musica/marcus", 0.6)
+
+
+def musica_final_a():
+    """Final A, El Nuevo Amanecer: lenta y esperanzada (Sol mayor, 70 bpm). La flauta del valle vuelve
+    y esta vez termina arriba, en la nota alta."""
+    negra = 60 / 70
+    compas = negra * 4
+    progresion = [[55, 59, 62], [50, 54, 57], [52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57], [48, 52, 55], [50, 54, 57],
+                  [52, 55, 59], [48, 52, 55], [50, 54, 57], [55, 59, 62]]
+    largo = compas * len(progresion)
+    pista = np.zeros(int(largo * SR) + SR * 3)
+    for i, ac in enumerate(progresion):
+        inicio = i * compas
+        poner(pista, pad([m + 12 for m in ac], compas * 1.4, 800), inicio, 0.16)
+        b = seno(nota(ac[0] - 12), compas)
+        poner(pista, pasabajos(b, 250) * env(len(b), 0.3, 0.4, 0.7, 0.6), inicio, 0.35)
+        for k in range(4):
+            m = ac[k % 3] + 24
+            pn = seno(nota(m), negra * 2) + 0.4 * seno(nota(m) * 2, negra * 2)
+            poner(pista, pn * campana(len(pn), 2.2), inicio + k * negra, 0.06)
+    melodia = [71, 74, 76, None, 74, 71, 69, None, 67, 69, 71, 74, 71, None, None, None,
+               71, 74, 79, None, 78, 76, 74, None, 76, 78, 79, 81, 83, None, None, None,
+               81, 79, 78, 76, 74, None, 76, 78, 79, None, None, None, None, None, None, None]
+    for j, m in enumerate(melodia):
+        if m is not None:
+            d = negra * 1.8
+            vib = 1 + 0.008 * np.sin(2 * np.pi * 4.5 * t_de(d))
+            tono = seno(nota(m), d) * 0.8 + seno(nota(m) * 2, d) * 0.12
+            poner(pista, tono * vib * env(len(tono), 0.12, 0.2, 0.6, 0.6), j * negra, 0.17)
+    pista = eco(pista, negra, 0.3, 0.3)
+    guardar(pista[: int(largo * SR) + SR * 2], "musica/final_a", 0.55)
+
+
+def musica_final_b():
+    """Final B, El Trono de Ceniza: oscura y vacía (Do menor, 56 bpm). Un órgano grave, un latido
+    lento y la melodía del recuerdo, pero sin terminar nunca."""
+    negra = 60 / 56
+    compas = negra * 4
+    progresion = [[36, 39, 43], [32, 36, 39], [34, 37, 41], [31, 35, 38], [36, 39, 43], [32, 36, 39], [29, 32, 36], [31, 35, 38]]
+    largo = compas * len(progresion)
+    pista = np.zeros(int(largo * SR) + SR * 3)
+    for i, ac in enumerate(progresion):
+        inicio = i * compas
+        poner(pista, organo([m + 12 for m in ac], compas * 1.2, 700), inicio, 0.25)
+        for k in (0, 0.4, 2, 2.4):   # latido
+            poner(pista, pasabajos(bombo(0.35), 140), inicio + k * negra, 0.5 if k in (0, 2) else 0.3)
+    melodia = [67, None, 63, None, 62, 60, None, None, 63, None, 62, None, 60, 59, None, None,
+               67, None, 68, 67, 65, 63, None, None, 62, None, 60, None, None, None, None, None]
+    for j, m in enumerate(melodia):
+        if m is not None:
+            d = negra * 1.6
+            tono = triangulo(nota(m), d) * 0.6 + seno(nota(m), d) * 0.4
+            poner(pista, pasabajos(tono, 1200) * env(len(tono), 0.2, 0.3, 0.5, 0.6), j * negra, 0.14)
+    pista = eco(pista, negra * 1.5, 0.4, 0.35)
+    guardar(pista[: int(largo * SR) + SR * 2], "musica/final_b", 0.55)
+
+
+def sfx_final():
+    # reja: la puerta de una celda que se cierra (final B)
+    seg = 2.0
+    x = golpe_metal(seg, 180) * 0.8 + golpe_metal(seg, 260) * 0.4
+    ch = rng_c.uniform(-1, 1, int(0.25 * SR)) * np.exp(-t_de(0.25) * 18)
+    x[: len(ch)] += pasabajos(ch, 3000) * 0.6
+    x = eco(x, 0.22, 0.35, 0.4)
+    guardar(x, "sfx/reja", 0.8)
+
+
+def cuspide():
+    musica_cuspide()
+    musica_marcus()
+    musica_final_a()
+    musica_final_b()
+    sfx_final()
+
+
 if __name__ == "__main__":
     import sys
     if "solo_nuevos" in sys.argv:   # python3 generar_audio.py solo_nuevos  (no vuelve a codificar lo de antes)
-        fortaleza()
+        cuspide()
         print("Audio nuevo listo en", AUDIO)
         sys.exit(0)
     musica_recuerdo()
@@ -910,4 +1070,5 @@ if __name__ == "__main__":
     sumidero()
     neon_valle()
     fortaleza()
+    cuspide()
     print("Audio listo en", AUDIO)

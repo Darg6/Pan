@@ -807,3 +807,81 @@ for (x, y) in ((40, 4), (41, 4), (19, 6), (37, 9), (56, 14), (3, 15)):
     fo[y][x] = r.choice("ko")
 guardar("fortaleza_hierro.txt", fo)
 print("Mapas de la Ciudad 5 escritos")
+
+
+# ---------------------------------------------------------------------------
+# CÚSPIDE (Ciudad 6). Atlas "marmol":
+#   . mármol   , mármol con oro   = camino de oro   g césped   f F flores   S seto   ~ agua   o borde de fuente
+#   N nubes (el borde de la meseta)   | barandal de cristal   E escalinata   s plataforma de servicio
+#   M W muro blanco   t tierra   v jardín salvaje de Eve (criaturas)   b banco   l farol   B arbusto en bola
+# Las construcciones grandes (la Aguja, la fuente, las villas, el invernadero...) las pone construir_proyecto.gd.
+# ---------------------------------------------------------------------------
+r = random.Random(8808)
+KW, KH = 56, 46
+cu = grilla(KW, KH, "g")
+# nubes alrededor y el barandal de cristal al borde
+g_rect(cu, 0, 0, KW - 1, 1, "N"); g_rect(cu, 0, KH - 2, KW - 1, KH - 1, "N")
+g_rect(cu, 0, 0, 1, KH - 1, "N"); g_rect(cu, KW - 2, 0, KW - 1, KH - 1, "N")
+g_rect(cu, 2, 2, KW - 3, 2, "|"); g_rect(cu, 2, KH - 3, KW - 3, KH - 3, "|")
+g_rect(cu, 2, 2, 2, KH - 3, "|"); g_rect(cu, KW - 3, 2, KW - 3, KH - 3, "|")
+# la Aguja del Alba (norte): explanada de mármol y la escalinata
+g_rect(cu, 3, 3, KW - 4, 11, "g")
+g_rect(cu, 19, 3, 36, 11, ".")
+g_rect(cu, 22, 12, 33, 13, "E")
+g_rect(cu, 18, 14, 37, 15, ".")
+# avenida de oro desde el ascensor (sur) hasta la Aguja, con la plaza de la fuente al medio
+g_rect(cu, 26, 16, 29, 41, "."); g_rect(cu, 27, 16, 28, 41, "=")
+g_rect(cu, 18, 19, 37, 31, ".")
+for y in (19, 31):
+    g_rect(cu, 18, y, 37, y, ",")
+g_rect(cu, 18, 19, 18, 31, ","); g_rect(cu, 37, 19, 37, 31, ",")
+g_rect(cu, 18, 25, 37, 25, "=")
+# la fuente (se dibuja encima; aquí el agua que la rodea, que no se puede pisar)
+g_rect(cu, 25, 23, 30, 27, "o"); g_rect(cu, 26, 24, 29, 26, "~")
+# plataforma de servicio del ascensor de carga (sur)
+g_rect(cu, 24, 38, 31, KH - 4, "s")
+g_rect(cu, 26, 38, 29, 38, ".")
+# calles hacia las villas (oeste) y hacia el jardín (este)
+g_rect(cu, 4, 25, 17, 26, "."); g_rect(cu, 38, 25, 51, 26, ".")
+g_rect(cu, 11, 8, 12, 37, ".")
+g_rect(cu, 4, 36, 23, 37, ".")
+# setos que encierran los jardines perfectos y canteros de flores
+for (x0, y0, x1, y1) in ((4, 4, 17, 4), (4, 17, 9, 17), (14, 17, 17, 17), (38, 4, 51, 4), (38, 17, 51, 17)):
+    g_rect(cu, x0, y0, x1, y1, "S")
+for (x0, y0, x1, y1, ch) in ((14, 20, 16, 23, "f"), (14, 28, 16, 31, "F"), (39, 20, 41, 23, "F"), (32, 33, 35, 35, "f"),
+                              (20, 33, 23, 35, "F"), (40, 8, 47, 10, "f")):
+    g_rect(cu, x0, y0, x1, y1, ch)
+for (x, y) in ((19, 20), (36, 20), (19, 30), (36, 30), (24, 16), (31, 16), (25, 37), (30, 37)):
+    cu[y][x] = "l"
+for (x, y) in ((21, 21), (34, 21), (21, 29), (34, 29)):
+    cu[y][x] = "b"
+for (x, y) in ((5, 19), (5, 31), (17, 34), (38, 14), (51, 14), (20, 14), (35, 14)):
+    cu[y][x] = "B"
+# el jardín de Eve (sureste): lo único que crece como quiere. Un seto lo separa, con una entrada.
+g_rect(cu, 37, 27, 37, KH - 4, "S"); cu[33][37] = "."; cu[34][37] = "."
+g_rect(cu, 38, 27, KW - 4, KH - 4, "v")
+g_blob(cu, r, 45, 37, 5, 3, "t", sobre="v")
+g_rect(cu, 38, 33, 41, 34, ".")
+# el mirador del noreste: grietas viejas donde (más adelante) anidan bestias raras
+g_rect(cu, 40, 5, 51, 7, "v")
+guardar("cuspide.txt", cu)
+
+# ---------------------------------------------------------------------------
+# LA AGUJA DEL ALBA por dentro: la sala del trono. Atlas "marmol":
+#   M W muro blanco   V vitral   _ mármol negro   a alfombra roja (A con borde de oro)   C columna
+# ---------------------------------------------------------------------------
+AW, AH = 30, 24
+ag = grilla(AW, AH, "_")
+g_rect(ag, 0, 0, AW - 1, 0, "M"); g_rect(ag, 0, 1, AW - 1, 2, "W")
+g_rect(ag, 0, 0, 1, AH - 1, "M"); g_rect(ag, AW - 2, 0, AW - 1, AH - 1, "M")
+g_rect(ag, 0, AH - 1, AW - 1, AH - 1, "M")
+for x in range(4, AW - 4, 4):
+    if not 10 <= x <= 19:
+        ag[1][x] = "V"
+g_rect(ag, 13, 6, 16, AH - 1, "a"); g_rect(ag, 13, 6, 13, AH - 1, "A"); g_rect(ag, 16, 6, 16, AH - 1, "A")
+for x in (6, 10, 19, 23):
+    for y in (6, 10, 14, 18):
+        ag[y][x] = "C"
+g_rect(ag, 14, AH - 1, 15, AH - 1, "a")
+guardar("aguja_del_alba.txt", ag)
+print("Mapas de la Ciudad 6 escritos")

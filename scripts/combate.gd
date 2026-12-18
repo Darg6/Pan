@@ -65,6 +65,10 @@ var _postura_defensiva := false  # Kael: sus bestias reciben un 25% menos de da�
 var _ley_marcial := false        # Valera: francotiradores anulan las curas de más del 50%
 var _destino: Dictionary = {}    # Oráculo de Hueso: { "indice": carta marcada, "turnos": los que le quedan }
 var _defensa_rota: Dictionary = {}   # cartas de Pan cuya defensa destruyó el Enjambre (índice -> true)
+var _benefactor := false         # Marcus: Manipulación Genética (una cura completa gratis) y su equipo perfecto
+var _manipulacion_usada := false
+var _candado_usado := false      # Marcus ya metió a la Gárgola de un salto para bloquear una cura
+var _humo_lobo := false          # el Lobo de Marcus: tus ataques pierden precisión hasta que lo derrotes
 
 
 func _ready() -> void:
@@ -96,6 +100,7 @@ func _ready() -> void:
 	_ley_marcial = bool(datos.get("ley_marcial", false))
 	if _ley_marcial:
 		_armar_ley_marcial()
+	_benefactor = bool(datos.get("benefactor", false))
 	equipo_enemigo = datos.get("equipo", []).duplicate(true)
 
 	_preparar_barra(barra_aliado)
@@ -132,6 +137,7 @@ func _ready() -> void:
 			await _decir("¡%s quiere pelear!" % nombre_e)
 			await _frase("inicio")
 			await _decir("%s saca a %s (Nvl %d)." % [nombre_e, enemigo["nombre_especie"], enemigo["nivel"]])
+			await _al_entrar_enemigo()
 		_:
 			await _decir("¡Una criatura salvaje apareció: %s (Nvl %d)!" % [enemigo["nombre_especie"], enemigo["nivel"]])
 	if _tormenta:
@@ -154,6 +160,11 @@ func _ready() -> void:
 		Sonido.efecto("alerta", 0.8)
 		await _decir("¡LEY MARCIAL! Francotiradores apuntan a Pan: si usa una cura de más del 50%, la revientan de un disparo y pierde el turno.")
 		await _decir("Consejo: usa Curas 40% y 50%. Y contra el Oráculo de Hueso, ataca rápido: su Destino Letal no perdona.")
+	if _benefactor:
+		Sonido.efecto("destello", 0.6)
+		await _decir("MANIPULACIÓN GENÉTICA: una vez en el combate, %s puede curar por completo a una de sus bestias sin gastar su turno." % datos.get("entrenador", {}).get("nombre", "Marcus"))
+		if Juego.tiene_objeto("mapa_debilidades"):
+			await _decir("El Mapa de Debilidades de Kael: \"El Heraldo es débil a la infección y a la tierra. La Gárgola, al sonido y al ácido. Guarda tus Curas 80%.\"")
 	if datos.has("intervencion"):
 		if datos["intervencion"] == "ilusion":
 			await _decir("Cuidado: cada %d turnos %s proyecta ilusiones que confunden a tu carta." % [
@@ -409,6 +420,23 @@ func _turno(accion: Dictionary) -> void:
 			await _accion_enemigo(accion_enemigo)
 	if terminado:
 		return
+	# Heraldo del Alba: bajo el 20% de vida entra en Frenesí Utópico y ataca dos veces por turno
+	if enemigo.get("pasiva", "") == "heraldo" and enemigo["hp"] > 0 and aliado["hp"] > 0:
+		if not enemigo.get("frenesi", false) and enemigo["hp"] < enemigo["hp_max"] * 0.2:
+			enemigo["frenesi"] = true
+			Sonido.efecto("alerta", 0.6)
+			_destello(sprite_enemigo, Color("#ffd84a"), 0.8)
+			_texto_flotante(sprite_enemigo, "FRENESÍ", Color("#ffd84a"), true)
+			_actualizar_hud()
+			await _decir("¡FRENESÍ UTÓPICO! %s brilla como un sol roto: ahora ataca dos veces por turno." % enemigo["nombre"])
+		if enemigo.get("frenesi", false) and accion_enemigo["tipo"] == "ataque":
+			var otra := _ia_enemigo()
+			if otra["tipo"] != "ataque":
+				otra = { "tipo": "ataque", "movimiento": enemigo["movimientos"][0] }
+			if not await _no_puede_actuar(enemigo, sprite_enemigo):
+				await _accion_enemigo(otra)
+			if terminado:
+				return
 	_ultimo_fisico = accion["tipo"] == "ataque" and accion["movimiento"]["tipo"] in TIPOS_FISICOS \
 		and int(accion["movimiento"]["poder"]) * int(accion["movimiento"].get("golpes", 1)) >= 18
 
@@ -448,6 +476,7 @@ func _accion_enemigo(accion: Dictionary) -> void:
 			equipo_enemigo[accion["indice"]] = enemigo
 			await _sacar_enemigo(nueva)
 			await _decir("¡%s saca a %s (Nvl %d)!" % [nombre_e, enemigo["nombre_especie"], enemigo["nivel"]])
+			await _al_entrar_enemigo()
 			return
 		"cura_enemigo":
 			datos["curas"] = int(datos.get("curas", 0)) - 1
@@ -520,6 +549,17 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 		_salir_de_tierra(spr_atacante)
 	var efecto: String = mov.get("efecto", "")
 
+	if efecto == "invulnerable":   # Gárgola de Asfalto: se vuelve de piedra hasta el final del próximo turno
+		atacante["invulnerable"] = 2
+		atacante["piedra_cd"] = 4
+		Sonido.efecto("metal", 0.6)
+		_destello(spr_atacante, Color("#8a8a94"), 0.6)
+		spr_atacante.self_modulate = Color(0.7, 0.7, 0.78)
+		_texto_flotante(spr_atacante, "PIEDRA", Color("#c8c8d0"), true)
+		_actualizar_hud()
+		await _decir("¡%s se vuelve de piedra! Ningún ataque le hará nada este turno." % atacante["nombre"])
+		return
+
 	if efecto == "defensa_arriba":
 		Sonido.efecto("metal")
 		_destello(spr_atacante, Color("#d98a4a"), 0.5)
@@ -552,8 +592,17 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 		or efecto == "destino"
 	if _juego_luces and atacante == aliado:
 		precision *= 0.85 if Juego.tiene_objeto("visor_polarizado") else 0.7
+	if _humo_lobo and atacante == aliado:
+		precision *= 0.8   # el humo del Lobo de Marcus
 	if nunca_falla:
 		precision = 1.0
+	if int(defensor.get("invulnerable", 0)) > 0:
+		await _acometer(spr_atacante, spr_defensor)
+		_regresar(spr_atacante)
+		Sonido.efecto("metal", 1.3)
+		_texto_flotante(spr_defensor, "PIEDRA", Color("#c8c8d0"))
+		await _decir("¡%s es de piedra! El ataque rebota." % defensor["nombre"])
+		return
 	var debilidad := _modificador_tipo(mov["tipo"], defensor)
 	if debilidad == 0.0:
 		await _acometer(spr_atacante, spr_defensor)
@@ -684,6 +733,18 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 		_texto_flotante(spr_atacante, "+%d" % cura, Color("#7bf09a"))
 		_actualizar_hud()
 		await _decir("¡%s absorbe %d de vida de %s!" % [atacante["nombre"], cura, defensor["nombre"]])
+	# Eco Cristalino: devuelve parte de los ataques de energía, sonido y sombra (como un espejo)
+	if defensor.get("pasiva", "") == "espejo" and not mov["tipo"] in TIPOS_FISICOS and atacante["hp"] > 0 and atacante.get("pasiva", "") != "espejo":
+		var reflejo := maxi(1, roundi(danio_total * 0.3))
+		atacante["hp"] = maxi(0, atacante["hp"] - reflejo)
+		Sonido.efecto("destello", 1.4)
+		_destello(spr_atacante, Color("#bfe6f0"), 0.3)
+		_texto_flotante(spr_atacante, str(reflejo), Color("#bfe6f0"))
+		_actualizar_hud()
+		await _decir("¡El cuarzo de %s devuelve %d de daño a %s!" % [defensor["nombre"], reflejo, atacante["nombre"]])
+	# Luz Purificadora (Heraldo del Alba): también quema a las cartas que esperan en la mochila
+	if efecto == "purificar":
+		await _luz_purificadora(atacante)
 	if defensor["hp"] <= 0:
 		# Guardián de Flora: si debilita a su rival, se cura por completo
 		if atacante.get("pasiva", "") == "simbiosis" and atacante["hp"] > 0 and atacante["hp"] < atacante["hp_max"]:
@@ -694,7 +755,7 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 			_actualizar_hud()
 			await _decir("¡SIMBIOSIS! %s absorbe la vida de %s y se cura por completo." % [atacante["nombre"], defensor["nombre"]])
 		return
-	if efecto != "" and efecto != "drenar":
+	if efecto != "" and efecto != "drenar" and efecto != "purificar":
 		await _aplicar_efecto(efecto, atacante, defensor, spr_atacante, spr_defensor)
 
 
@@ -706,6 +767,9 @@ func _aplicar_efecto(efecto: String, atacante: Dictionary, defensor: Dictionary,
 				return
 			if defensor.get("pasiva", "") == "sin_infeccion":
 				await _decir("%s es de metal: la infección no le hace nada." % defensor["nombre"])
+				return
+			if defensor.get("pasiva", "") == "vapor":
+				await _decir("El vapor hirviendo de %s quema la infección antes de que entre." % defensor["nombre"])
 				return
 			defensor["infectado"] = true
 			_actualizar_hud()
@@ -864,6 +928,20 @@ func _fase_estados() -> void:
 			if luchador["confundido"] == 0 and luchador["hp"] > 0:
 				_actualizar_hud()
 				await _decir("%s ya no está confundido." % luchador["nombre"])
+		if int(luchador.get("invulnerable", 0)) > 0:
+			luchador["invulnerable"] = int(luchador["invulnerable"]) - 1
+			if luchador["invulnerable"] == 0:
+				pareja[1].self_modulate = Color.WHITE
+				_actualizar_hud()
+		if int(luchador.get("piedra_cd", 0)) > 0:
+			luchador["piedra_cd"] = int(luchador["piedra_cd"]) - 1
+		if luchador.get("pasiva", "") == "vapor" and luchador["hp"] > 0 and luchador["hp"] < luchador["hp_max"]:
+			var cura := mini(luchador["hp_max"] - luchador["hp"], maxi(1, luchador["hp_max"] / 14))   # 7% por turno
+			luchador["hp"] += cura
+			_destello(pareja[1], COLOR_TIPO["termico"], 0.4)
+			_texto_flotante(pareja[1], "+%d" % cura, Color("#ffb07a"))
+			_actualizar_hud()
+			await _decir("El vapor cierra las heridas de %s." % luchador["nombre"])
 		if luchador["camuflado"] > 0:
 			luchador["camuflado"] -= 1
 			if luchador["camuflado"] == 0 and luchador["hp"] > 0:
@@ -885,6 +963,10 @@ func _fase_estados() -> void:
 	# Intervención Directa: el bandido ignora a su bestia y ataca a tu carta desde lejos
 	if datos.has("intervencion") and _turno_n % _cada_intervencion() == 0 and aliado["hp"] > 0 and enemigo["hp"] > 0:
 		await _intervencion_directa()
+	# Manipulación Genética (Marcus): cura por completo a una de sus últimas bestias, sin gastar su turno
+	if _benefactor and not _manipulacion_usada and enemigo["hp"] > 0 and enemigo["hp"] < enemigo["hp_max"] * 0.35 \
+			and equipo_enemigo.size() <= 1:
+		await _manipulacion_genetica()
 	# Grito de Guerra (Rictus): cada 3 turnos sus bestias recuperan un poco de vida
 	if datos.get("grito_guerra", false) and _turno_n % 3 == 0 and enemigo["hp"] > 0:
 		await _grito_de_guerra()
@@ -927,6 +1009,9 @@ func _revisar_caidos() -> bool:
 	if enemigo["hp"] <= 0:
 		await _caer(sprite_enemigo)
 		await _decir("¡%s fue derrotado!" % enemigo["nombre"])
+		if enemigo.get("humo_total", false) and _humo_lobo:
+			_humo_lobo = false
+			await _decir("El humo del Lobo se disipa: tus criaturas vuelven a ver bien.")
 		if enemigo.get("pasiva", "") == "oraculo" and not _destino.is_empty() and not _queda_otro_oraculo():
 			_destino = {}
 			_actualizar_hud()
@@ -937,6 +1022,7 @@ func _revisar_caidos() -> bool:
 			await _frase("pierde")
 			await _sacar_enemigo(equipo_enemigo.pop_front())
 			await _decir("%s saca a %s (Nvl %d)." % [nombre_e, enemigo["nombre_especie"], enemigo["nivel"]])
+			await _al_entrar_enemigo()
 			if equipo_enemigo.is_empty():
 				await _frase("ultima")
 			return false
@@ -1009,6 +1095,9 @@ func _sacar_carta(i: int) -> void:
 		aliado["ataque_base"] = aliado["ataque"]
 	if _defensa_rota.has(i):   # el Enjambre de Valera le destruyó la defensa: no se recupera en este combate
 		aliado["defensa"] = aliado["defensa_base"] * 0.3
+	if aliado["pasiva"] == "heraldo":   # tu propio Heraldo (post-juego): entra limpio y con más fuerza
+		aliado["infectado"] = false
+		aliado["ataque"] *= 1.3
 	_quitar_hundido(sprite_aliado)
 	sprite_aliado.texture = Juego.textura_criatura(carta["id"])
 	sprite_aliado.flip_h = false
@@ -1145,7 +1234,7 @@ func _ia_enemigo() -> Dictionary:
 		var efecto: String = mov.get("efecto", "")
 		var poder_total := int(mov["poder"]) * int(mov.get("golpes", 1))
 		if efecto == "infectar":
-			var sirve: bool = not aliado.get("infectado", false) and aliado.get("pasiva", "") != "sin_infeccion"
+			var sirve: bool = not aliado.get("infectado", false) and not aliado.get("pasiva", "") in ["sin_infeccion", "vapor"]
 			peso = 40.0 + (50.0 if sirve else 0.0)
 		elif efecto == "paralizar":
 			peso = 85.0 if aliado.get("paralizado", 0) <= 0 else 15.0
@@ -1165,6 +1254,10 @@ func _ia_enemigo() -> Dictionary:
 			peso = 92.0 if potenciado else 30.0
 		elif efecto == "destino":
 			peso = 99.0 if _destino.is_empty() else 2.0
+		elif efecto == "invulnerable":
+			peso = 0.0 if int(enemigo.get("piedra_cd", 0)) > 0 else (82.0 if _ultimo_fisico or vida < 0.6 else 40.0)
+		elif efecto == "purificar":
+			peso = 70.0 + (18.0 if _cartas_en_banca() > 0 else 0.0) + (10.0 if _modificador_tipo(mov["tipo"], aliado) > 1.0 else 0.0)
 		elif efecto == "desmantelar":
 			peso = 96.0 if not _defensa_rota.has(indice_aliado) and aliado.get("defensa", 0.0) > aliado.get("defensa_base", 1.0) * 0.5 else 3.0
 		elif efecto == "drenar":
@@ -1281,6 +1374,8 @@ func _usar_objeto(id: String) -> void:
 		_regresar(sprite_enemigo)
 		Sonido.efecto("fallo")
 		await _decir("¡%s se lanza sobre Pan y le tapa la mano! La cura no llega a %s." % [enemigo["nombre"], aliado["nombre"]])
+		return
+	if info["tipo"] in ["cura", "comida"] and await _candado():
 		return
 	if _ley_marcial and info["tipo"] in ["cura", "comida"] and float(info.get("valor", 0.0)) > 0.5:
 		Juego.usar_objeto(id)
@@ -1399,6 +1494,10 @@ func _estados_cortos(l: Dictionary) -> String:
 		lista.append("OCULTO")
 	if l.get("confundido", 0) > 0:
 		lista.append("CONF")
+	if int(l.get("invulnerable", 0)) > 0:
+		lista.append("PIEDRA")
+	if l.get("frenesi", false):
+		lista.append("FRENESÍ")
 	if not _destino.is_empty() and l == aliado and int(_destino["indice"]) == indice_aliado:
 		lista.append("DESTINO %d" % int(_destino["turnos"]))
 	if l.get("ataque", 0.0) > l.get("ataque_base", 1e9) + 0.01:
@@ -1439,6 +1538,8 @@ func _extras_de_entrenador(l: Dictionary, info: Dictionary) -> void:
 		l["bloquea_curas"] = float(info["bloquea_curas"])
 	if info.get("carga_golpe", false):
 		l["carga_golpe"] = true
+	if info.get("humo_total", false):
+		l["humo_total"] = true
 
 
 ## Evasión real de un golpe: los primeros ataques contra la Bestia Blanca de Silas fallan casi siempre (80%).
@@ -1572,6 +1673,130 @@ func _armar_ley_marcial() -> void:
 		var t := create_tween().set_loops()
 		for j in 4:
 			t.tween_property(punto, "position", Vector2(randf_range(40, 440), randf_range(100, 220)), randf_range(0.8, 1.6)).set_trans(Tween.TRANS_SINE)
+
+
+## Una bestia del entrenador acaba de entrar al campo: el Lobo de Marcus suelta su humo y el Heraldo purifica.
+func _al_entrar_enemigo() -> void:
+	if enemigo.get("humo_total", false) and not _humo_lobo and enemigo["hp"] > 0:
+		_humo_lobo = true
+		_humo(sprite_enemigo)
+		_texto_flotante(sprite_aliado if sprite_aliado.visible else sprite_enemigo, "PREC-", Color("#a0a0a8"))
+		await _decir("¡%s exhala un humo espeso! Tus criaturas fallan más (-20%% de precisión) hasta que lo derrotes." % enemigo["nombre"])
+	if enemigo.get("pasiva", "") == "heraldo" and not enemigo.get("heraldo_listo", false):
+		enemigo["heraldo_listo"] = true
+		Sonido.efecto("destello", 0.7)
+		transicion.color = Color(1, 0.95, 0.7, 0.85)
+		create_tween().tween_property(transicion, "color:a", 0.0, 0.9)
+		var limpias := 0
+		for b in [enemigo] + equipo_enemigo:
+			if b.has("hp_max"):
+				for k in ["infectado", "quemado", "aturdido"]:
+					if b.get(k, false):
+						b[k] = false; limpias += 1
+				for k in ["paralizado", "cegado", "confundido"]:
+					if int(b.get(k, 0)) > 0:
+						b[k] = 0; limpias += 1
+				if b.get("defensa", 0.0) < b.get("defensa_base", 0.0):
+					b["defensa"] = b["defensa_base"]
+				if b.get("velocidad", 0.0) < b.get("velocidad_base", 0.0):
+					b["velocidad"] = b["velocidad_base"]; b["enlodado"] = false
+		enemigo["ataque"] = enemigo["ataque_base"] * 2.0
+		_destello(sprite_enemigo, Color("#ffd84a"), 1.0)
+		_chispa(sprite_enemigo.position + Vector2(0, -28), Color("#ffe88a"), 2.4)
+		_texto_flotante(sprite_enemigo, "ATK x2", Color("#ffd84a"), true)
+		_actualizar_hud()
+		await _decir("¡El %s desciende! Su luz limpia al equipo de Marcus%s y su ataque se DUPLICA." % [
+			enemigo["nombre_especie"], " (%d estados borrados)" % limpias if limpias > 0 else ""])
+
+
+## Si una cura de Pan choca con la Gárgola de Asfalto (Marcus la mete de un salto la primera vez).
+func _candado() -> bool:
+	if not _benefactor and enemigo.get("pasiva", "") != "candado":
+		return false
+	if enemigo.get("pasiva", "") != "candado" or enemigo["hp"] <= 0:
+		if _candado_usado or not _benefactor:
+			return false
+		var i := -1
+		for k in equipo_enemigo.size():
+			var b: Dictionary = equipo_enemigo[k]
+			if b.get("id", "") == "gargola_de_asfalto" and (not b.has("hp") or b["hp"] > 0):
+				i = k
+				break
+		if i == -1:
+			return false
+		_candado_usado = true
+		var nombre_e: String = datos.get("entrenador", {}).get("nombre", "Marcus")
+		await _decir("%s chasquea los dedos: \"Nada de curas, muchacho.\"" % nombre_e)
+		var nueva: Dictionary = equipo_enemigo[i]
+		if not nueva.has("hp_max"):
+			var l := Juego.crear_luchador(nueva["id"], nueva["nivel"])
+			l["nombre_especie"] = l["nombre"]
+			l["nombre"] += " rival"
+			_extras_de_entrenador(l, nueva)
+			nueva = l
+		equipo_enemigo[i] = enemigo
+		await _sacar_enemigo(nueva)
+		await _decir("¡%s cambia a %s de un salto, sin gastar su turno!" % [nombre_e, enemigo["nombre_especie"]])
+		await _al_entrar_enemigo()
+	await _acometer(sprite_enemigo, sprite_aliado)
+	_regresar(sprite_enemigo)
+	Sonido.efecto("metal", 0.7)
+	_sacudir_pantalla(3.0)
+	await _decir("¡EL CANDADO! %s aplasta la jeringa con sus alas de asfalto. La cura no llega y Pan pierde el turno." % enemigo["nombre"])
+	await _decir("(La Gárgola bloquea las curas mientras está en el campo. Sácala con sonido o ácido.)")
+	return true
+
+
+## Marcus ignora las reglas de los turnos: su bestia se cura por completo y sigue peleando.
+func _manipulacion_genetica() -> void:
+	_manipulacion_usada = true
+	var nombre_e: String = datos.get("entrenador", {}).get("nombre", "Marcus")
+	_sacudir_entrenador()
+	await _frase("manipulacion")
+	Sonido.efecto("aparecer", 0.6)
+	transicion.color = Color(0.6, 1.0, 0.8, 0.6)
+	create_tween().tween_property(transicion, "color:a", 0.0, 0.7)
+	enemigo["hp"] = enemigo["hp_max"]
+	for k in ["infectado", "quemado"]:
+		enemigo[k] = false
+	_destello(sprite_enemigo, Color("#7bf09a"), 1.0)
+	_texto_flotante(sprite_enemigo, "100%", Color("#7bf09a"), true)
+	_actualizar_hud()
+	await _decir("¡MANIPULACIÓN GENÉTICA! %s le inyecta algo brillante a %s: vuelve con toda su vida. (Solo puede hacerlo una vez.)" % [
+		nombre_e, enemigo["nombre_especie"]])
+
+
+func _cartas_en_banca() -> int:
+	var n := 0
+	var equipo := Juego.equipo()
+	for i in equipo.size():
+		if i != indice_aliado and equipo[i]["hp"] > 0:
+			n += 1
+	return n
+
+
+## Luz Purificadora: daño leve a todas las cartas que esperan (las de Pan o las del rival).
+func _luz_purificadora(atacante: Dictionary) -> void:
+	Sonido.efecto("destello", 0.8)
+	transicion.color = Color(1, 0.96, 0.75, 0.6)
+	create_tween().tween_property(transicion, "color:a", 0.0, 0.5)
+	if atacante == enemigo:
+		var heridas := 0
+		var equipo := Juego.equipo()
+		for i in equipo.size():
+			var carta: Dictionary = equipo[i]
+			if i == indice_aliado or carta["hp"] <= 1:
+				continue
+			carta["hp"] = maxi(1, carta["hp"] - maxi(1, Juego.hp_max_carta(carta) / 12))
+			heridas += 1
+		if heridas > 0:
+			await _decir("La luz atraviesa la mochila de Pan: %d carta%s que esperan pierden vida." % [heridas, "" if heridas == 1 else "s"])
+	else:
+		for b in equipo_enemigo:
+			if b.has("hp_max") and b["hp"] > 1:
+				b["hp"] = maxi(1, b["hp"] - maxi(1, b["hp_max"] / 12))
+		if not equipo_enemigo.is_empty():
+			await _decir("La luz también alcanza a las bestias que esperan del rival.")
 
 
 ## Kael se rinde: la música se apaga, cae de rodillas y suelta sus armas (la decisión es en el mapa).

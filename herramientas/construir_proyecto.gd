@@ -65,6 +65,14 @@ const HIERRO := {
 	"x": ["alambre"], "X": ["alambre_patio"], "k": ["cajas"], "o": ["barril"], "P": ["pino"], "e": ["escombro"], "b": ["banco"],
 	"D": ["puerta"], "p": ["perrera_1", "perrera_1", "perrera_1", "perrera_2"], "q": ["perrera_2"],
 }
+const MARMOL := {
+	".": ["marmol_1", "marmol_1", "marmol_2"], ",": ["marmol_oro"], "=": ["camino_oro"], "g": ["cesped_1", "cesped_2"],
+	"f": ["flores_1"], "F": ["flores_2"], "S": ["seto"], "~": ["agua_1", "agua_2"], "o": ["borde_fuente"],
+	"N": ["nube_1", "nube_1", "nube_2"], "|": ["barandal"], "E": ["escalinata"], "s": ["servicio"],
+	"M": ["muro_blanco_top"], "W": ["muro_blanco"], "t": ["tierra"], "v": ["salvaje_1", "salvaje_2"],
+	"b": ["banco"], "l": ["farol"], "B": ["bola"], "V": ["vitral"], "_": ["suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_1", "suelo_sala_2"],
+	"a": ["alfombra"], "A": ["alfombra_borde"], "C": ["columna"],
+}
 const INTERIOR := {
 	"#": ["pared_top"], "W": ["pared"], ".": ["piso_1", "piso_1", "piso_1", "piso_2"], ",": ["piso_2"],
 	"b": ["cama_top"], "B": ["cama_bot"], "m": ["mesa_izq"], "M": ["mesa_der"], "L": ["casillero"],
@@ -90,6 +98,11 @@ func _ready() -> void:
 		print("Ciudad 5 construida.")
 		get_tree().quit()
 		return
+	if "solo_ciudad6" in OS.get_cmdline_user_args():
+		_construir_ciudad6()
+		print("Ciudad 6 construida.")
+		get_tree().quit()
+		return
 	var ts_ext := _crear_tileset("exterior", ["pasto_1", "pasto_2", "duna_1", "duna_2", "chatarral_1", "chatarral_2", "ceniza_1", "ceniza_2"])
 	var ts_int := _crear_tileset("interior", [])
 	var ts_sub := _crear_tileset("subterraneo", ["hongos_1", "hongos_2", "gas_1", "gas_2", "oscuro_1", "oscuro_2"], ["charco"])
@@ -106,6 +119,7 @@ func _ready() -> void:
 	_crear_bosque(ts_ceniza)
 	_crear_valle(ts_ceniza)
 	_construir_ciudad5()
+	_construir_ciudad6()
 	print("Proyecto construido.")
 	get_tree().quit()
 
@@ -1057,3 +1071,98 @@ func _crear_fortaleza(ts: TileSet) -> void:
 	for q in [["SaqueoF1", Vector2(56, 44)], ["SaqueoF2", Vector2(56, 3)]]:
 		_interactuable(f, q[0], _px(q[1].x, q[1].y), "saqueo", { "textura": saqueo, "ocultar_si": "saqueo_" + q[0] })
 	_terminar_mapa(f, _px(29.5, 44.5), "res://escenas/mapas/fortaleza_hierro.tscn")
+
+
+# ---------------------------------------------------------------------------
+# CIUDAD 6: Cúspide (la utopía de Marcus sobre las nubes) y la Aguja del Alba por dentro
+# ---------------------------------------------------------------------------
+func _construir_ciudad6() -> void:
+	var ts_marmol := _crear_tileset("marmol", ["salvaje_1", "salvaje_2"])
+	_crear_cuspide(ts_marmol)
+	_crear_aguja(ts_marmol)
+
+
+func _crear_cuspide(ts: TileSet) -> void:
+	var k := _nuevo_mapa("Cuspide", "cuspide", ts, "marmol", MARMOL)
+	var T16 := float(T)
+	var tex := func(n: String) -> Texture2D: return load("res://arte/personajes/%s.png" % n)
+	_entrada(k, "Ascensor", _px(27.5, 39.5))
+	_entrada(k, "Fuente", _px(27.5, 29.5))
+	_entrada(k, "Aguja", _px(27.5, 13))
+	# --- El ascensor de carga (sur): por aquí llegó Pan, y por aquí se baja al resto del mundo
+	_decorado(k, "AscensorCristal", Vector2(27.5 * T16 + 8, 42 * T16 + 8), "ascensor_cristal", Vector2(40, 10))
+	_interactuable(k, "Ascensor", _px(27.5, 41), "ascensor_cuspide", { "radio": 20.0 })
+	# --- La plaza de la fuente y la estatua de Marcus
+	_decorado(k, "Fuente", Vector2(27.5 * T16 + 8, 27 * T16 + 8), "fuente", Vector2(60, 36))
+	k.get_node("Entidades/Fuente").set_meta("luz", Color(0.7, 0.95, 1.0))
+	k.get_node("Entidades/Fuente").set_meta("luz_pos", Vector2(0, -24))
+	_interactuable(k, "InvFuente", _px(27.5, 28.2), "fuente_cuspide", { "radio": 22.0 })
+	_decorado(k, "EstatuaMarcus", Vector2(22 * T16 + 8, 22 * T16 + 8), "estatua_marcus", Vector2(22, 10))
+	_decorado(k, "Placa", Vector2(22 * T16 + 8, 23 * T16 + 12), "placa_fundadores", Vector2(20, 4))
+	_interactuable(k, "InvPlaca", _px(22, 23.8), "inv_placa_fundadores", { "radio": 20.0 })
+	for q in [["Altavoz1", Vector2(19, 22)], ["Altavoz2", Vector2(36, 28)], ["Altavoz3", Vector2(28.5, 35)]]:
+		_decorado(k, q[0], Vector2(q[1].x * T16 + 8, q[1].y * T16 + 8), "altavoz_dorado", Vector2(4, 4))
+	_interactuable(k, "InvAltavoz", _px(36, 28.6), "inv_altavoz_dorado", { "radio": 18.0 })
+	# --- Las villas de la élite y la boutique (oeste)
+	_decorado(k, "VillaAzul", Vector2(6 * T16 + 8, 11 * T16), "villa_azul", Vector2(90, 20))
+	_decorado(k, "VillaRosa", Vector2(6 * T16 + 8, 23 * T16), "villa_rosa", Vector2(90, 20))
+	_decorado(k, "Boutique", Vector2(6 * T16 + 8, 35 * T16), "boutique", Vector2(90, 20))
+	_interactuable(k, "Tendero", _px(6.5, 35.4), "tienda_cuspide", { "radio": 22.0 })
+	_decorado(k, "MesaCafe1", Vector2(16 * T16, 25 * T16 + 2), "mesa_cafe", Vector2(28, 8))
+	_decorado(k, "MesaCafe2", Vector2(20 * T16, 37 * T16 + 2), "mesa_cafe", Vector2(28, 8))
+	# --- Los ciudadanos de Cúspide (los complacientes)
+	_vecino(k, "Elite1", "elite_1", "ciudadano_cuspide_mapa", [_px(15, 26), _px(15, 26)], { "pausa": 6.0,
+		"murmullos": ["¿Y ese olor?", "Qué cielo tan perfecto hoy.", "Otra taza, por favor."] })
+	_vecino(k, "Elite2", "elite_2", "ciudadana_cuspide_mapa", [_px(30, 33), _px(35, 33), _px(35, 30), _px(30, 30)],
+		{ "rapidez": 16.0, "murmullos": ["Mármol recién pulido, ¿ves?", "Los de abajo exageran."] })
+	_vecino(k, "Elite3", "elite_3", "ciudadano_cuspide_mapa", [_px(9, 26), _px(4, 26)], { "pausa": 4.0 })
+	_vecino(k, "Elite4", "elite_4", "ciudadana_cuspide_mapa", [_px(21, 37), _px(21, 37)], { "pausa": 6.0 })
+	_vecino(k, "Nino", "nino_cuspide", "nino_cuspide_mapa", [_px(31, 21), _px(34, 21), _px(34, 23)], { "rapidez": 26.0, "pausa": 1.5 })
+	_vecino(k, "Sirviente1", "sirviente", "sirviente_mapa", [_px(24, 31), _px(31, 31)], { "rapidez": 10.0, "pausa": 3.0 })
+	_vecino(k, "Sirviente2", "sirviente", "sirviente_mapa", [_px(12, 14), _px(12, 30)], { "rapidez": 10.0, "pausa": 3.0 })
+	# --- El jardín de Eve (sureste): el invernadero viejo, Olmo el jardinero y la caja de semillas
+	_decorado(k, "ArcoJardin", Vector2(37 * T16 + 8, 35 * T16), "arco_jardin", Vector2.ZERO)
+	_decorado(k, "InvernaderoEve", Vector2(46 * T16, 32 * T16), "invernadero_eve", Vector2(76, 16))
+	_interactuable(k, "InvInvernadero", _px(46, 32.4), "inv_invernadero_eve", { "radio": 22.0 })
+	_vecino(k, "Olmo", "olmo", "olmo_mapa", [_px(43, 35), _px(48, 35)], { "rapidez": 8.0, "pausa": 5.0 })
+	_interactuable(k, "Semillas", _px(51, 41.5), "semillas_eve", { "textura": load("res://arte/objetos/semillas_eve.png"),
+		"mostrar_si": "mision_olmo", "ocultar_si": "semillas_encontradas" })
+	_zona(k, "JardinEve", 38, 27, 15, 16, ["eco_cristalino", "bestia_blanca", "espectro_sonico"], 6, 7, "cuspide")
+	# --- El mirador del noreste: después de la historia anidan aquí las bestias de Marcus
+	_zona(k, "Mirador", 40, 5, 12, 3, ["gargola_de_asfalto", "demonio_de_vapor", "eco_cristalino", "heraldo_del_alba"], 7, 8, "cuspide")
+	k.get_node("Zonas/Mirador").set("solo_si", "juego_terminado")
+	_interactuable(k, "InvMirador", _px(46, 8.2), "inv_mirador", { "radio": 24.0 })
+	# --- La Aguja del Alba (norte) y sus dos guardias
+	_decorado(k, "Aguja", Vector2(27.5 * T16 + 8, 12 * T16), "aguja", Vector2(150, 30), { "ocultar_si": "aguja_abierta" })
+	_decorado(k, "AgujaAbierta", Vector2(27.5 * T16 + 8, 12 * T16), "aguja_abierta", Vector2(150, 30), { "mostrar_si": "aguja_abierta" })
+	_interactuable(k, "PuertaAguja", _px(27.5, 12.2), "puerta_aguja", { "radio": 22.0 })
+	_interactuable(k, "GuardiaAlba1", _px(25, 13.4), "guardia_alba_1", { "textura": tex.call("guardia_alba_mapa"), "solido": true,
+		"ocultar_si": "guardia_alba_1_derrotado", "radio": 22.0 })
+	_interactuable(k, "GuardiaAlba2", _px(30, 13.4), "guardia_alba_2", { "textura": tex.call("guardia_alba_mapa"), "solido": true,
+		"ocultar_si": "guardia_alba_2_derrotado", "radio": 22.0 })
+	_disparador(k, "PasoAguja", 22, 15, 12, 1, "paso_aguja")
+	var saqueo := load("res://arte/objetos/saqueo.png")
+	for q in [["SaqueoK1", Vector2(4, 41)], ["SaqueoK2", Vector2(51, 12)]]:
+		_interactuable(k, q[0], _px(q[1].x, q[1].y), "saqueo", { "textura": saqueo, "ocultar_si": "saqueo_" + q[0] })
+	_terminar_mapa(k, _px(27.5, 39.5), "res://escenas/mapas/cuspide.tscn")
+
+
+func _crear_aguja(ts: TileSet) -> void:
+	var a := _nuevo_mapa("AgujaDelAlba", "aguja_del_alba", ts, "marmol", MARMOL)
+	var T16 := float(T)
+	var tex := func(n: String) -> Texture2D: return load("res://arte/personajes/%s.png" % n)
+	_entrada(a, "Sur", _px(14.5, 21))
+	_entrada(a, "Trono", _px(14.5, 9))
+	_disparador(a, "SalidaSur", 13, 23, 4, 1, "salida_aguja")
+	_decorado(a, "Ventanal", Vector2(14.5 * T16 + 8, 3 * T16), "ventanal", Vector2(112, 16))
+	_decorado(a, "TronoMarcus", Vector2(14.5 * T16 + 8, 5 * T16 + 8), "trono_marcus", Vector2(52, 12))
+	_interactuable(a, "InvTrono", _px(14.5, 5.6), "inv_trono", { "radio": 22.0 })
+	_interactuable(a, "Marcus", _px(14.5, 7.2), "marcus", { "textura": tex.call("marcus_mapa"), "solido": true,
+		"ocultar_si": "marcus_derrotado", "radio": 30.0 })
+	_interactuable(a, "MarcusRodillas", _px(14.5, 7.2), "", { "textura": tex.call("marcus_rodillas_mapa"),
+		"mostrar_si": "marcus_rodillas" })
+	for q in [Vector2(8, 12), Vector2(21, 9), Vector2(11, 17), Vector2(19, 16)]:
+		_decorado(a, "Escombros%d" % int(q.x), Vector2(q.x * T16, q.y * T16), "escombros_marmol", Vector2.ZERO,
+			{ "mostrar_si": "marcus_derrotado" })
+	_disparador(a, "Encuentro", 12, 13, 6, 1, "encuentro_marcus")
+	_terminar_mapa(a, _px(14.5, 21), "res://escenas/mapas/aguja_del_alba.tscn")
