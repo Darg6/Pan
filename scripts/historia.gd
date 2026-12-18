@@ -788,12 +788,12 @@ func _pelear_con_rictus() -> void:
 		"tormenta": Juego.tormenta,
 		"comandante": true,
 		"grito_guerra": true,
-		"curas": 2,
+		"curas": 1,
 		"botin": { "monedas": 200, "reliquias": 4 },
 		"entrenador": { "nombre": "Comandante Rictus", "sprite": "res://arte/personajes/rictus_combate.png" },
-		"equipo": [
-			{ "id": "gato_mutado", "nivel": 2 },
-			{ "id": "titan_de_chatarra", "nivel": 2 },
+		"equipo": [   # (antes: Gato 2, Titán 2 y 2 curas; Diego no le podía ganar)
+			{ "id": "gato_mutado", "nivel": 1 },
+			{ "id": "titan_de_chatarra", "nivel": 1 },
 			{ "id": "oso_de_escoria", "nivel": 1 },
 		],
 		"frases": {

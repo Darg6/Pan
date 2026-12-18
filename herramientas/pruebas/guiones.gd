@@ -581,3 +581,37 @@ func fotos_combate() -> void:
 		r.bot.pausa_combate = false
 		Juego.bonus_ataque = 5.0
 		await r.quieto()
+
+
+const BASTION := "res://escenas/mapas/bastion_oxido.tscn"
+
+
+## Equilibrio: Rictus (Ciudad 1) contra un equipo normal de esa altura del juego, SIN ayuda.
+## EQUIPO=bailarina agrega una Bailarina Eléctrica (la que recomiendan los vecinos).
+func rictus_sin_ayuda() -> void:
+	var ganadas := 0
+	var veces := int(OS.get_environment("VECES")) if OS.get_environment("VECES") != "" else 6
+	for n in veces:
+		Juego.preparar_prueba(1)
+		await r.quieto()
+		Juego.mochila = []
+		for par in [["gato_mutado", 3], ["oso_de_escoria", 2], ["aves_negras", 1]]:
+			for k in par[1]:
+				Juego.agregar_carta(par[0])
+		if OS.get_environment("EQUIPO") == "bailarina":
+			Juego.agregar_carta("bailarina_electrica")
+		Juego.dormir()
+		for f in ["bastion_visitado", "escena_rictus_vista", "guardia_1_derrotado", "guardia_2_derrotado"]:
+			Juego.flags[f] = true
+		Juego.tormenta = false
+		var m = await r.ir(BASTION, "Puerta")
+		r.bot.registrar_mensajes = true
+		r.bot.mensajes.clear()
+		await r.tocar("Rictus")
+		var gano := Juego.flag("rictus_derrotado_combate") or Juego.flag("rictus_derrotado")
+		if gano:
+			ganadas += 1
+		print("   pelea %d: %s" % [n + 1, "GANA" if gano else "pierde"])
+	print("   Rictus sin ayuda: el bot gana %d de %d" % [ganadas, veces])
+	for msj in r.bot.mensajes.slice(0, 80):
+		print("     | ", msj)

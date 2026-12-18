@@ -7,6 +7,7 @@ extends Control
 
 const PAUSA_MENSAJE := 0.6        # segundos que se queda un mensaje (tocar la pantalla lo salta)
 const LETRAS_POR_SEGUNDO := 90.0
+const MAX_BLINDAJE := 1.6         # el Blindaje (Titán, Bestia Blindada, Caballero) sube la defensa hasta 1.6 veces
 const COLOR_DEBILIDAD := Color("#ff4a4a")
 const TEX_CARTA := preload("res://arte/interfaz/carta.png")
 const TEX_GRANADA := preload("res://arte/objetos/granada.png")
@@ -143,7 +144,7 @@ func _ready() -> void:
 	if _tormenta:
 		await _decir("¡Una tormenta de óxido azota el campo! Solo la chatarra la aguanta.")
 	if datos.get("grito_guerra", false):
-		await _decir("Cada 3 turnos, el Grito de Guerra de %s cura a sus bestias." % datos.get("entrenador", {}).get("nombre", "el comandante"))
+		await _decir("Cada 4 turnos, el Grito de Guerra de %s cura un poco a sus bestias." % datos.get("entrenador", {}).get("nombre", "el comandante"))
 	if _campo_radioactivo:
 		Sonido.efecto("burbuja", 0.8)
 		await _decir("¡%s llena la arena de gas! CAMPO RADIOACTIVO: tu carta en el campo pierde un poco de vida cada turno." % datos.get("entrenador", {}).get("nombre", "La comandante"))
@@ -566,10 +567,10 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 		var t := create_tween()
 		t.tween_property(spr_atacante, "scale", Vector2(1.15, 0.9), 0.1)
 		t.tween_property(spr_atacante, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		if atacante["defensa"] >= atacante["defensa_base"] * 2.0:
+		if atacante["defensa"] >= atacante["defensa_base"] * MAX_BLINDAJE:
 			await _decir("¡La defensa de %s ya no puede subir más!" % atacante["nombre"])
 			return
-		atacante["defensa"] = minf(atacante["defensa"] * 1.35, atacante["defensa_base"] * 2.0)
+		atacante["defensa"] = minf(atacante["defensa"] * 1.25, atacante["defensa_base"] * MAX_BLINDAJE)
 		_texto_flotante(spr_atacante, "DEF+", Color("#ffb070"))
 		await _decir("¡%s se blinda con placas de chatarra! Su defensa subió." % atacante["nombre"])
 		return
@@ -968,7 +969,7 @@ func _fase_estados() -> void:
 			and equipo_enemigo.size() <= 1:
 		await _manipulacion_genetica()
 	# Grito de Guerra (Rictus): cada 3 turnos sus bestias recuperan un poco de vida
-	if datos.get("grito_guerra", false) and _turno_n % 3 == 0 and enemigo["hp"] > 0:
+	if datos.get("grito_guerra", false) and _turno_n % 4 == 0 and enemigo["hp"] > 0:
 		await _grito_de_guerra()
 
 
@@ -1267,7 +1268,7 @@ func _ia_enemigo() -> Dictionary:
 		elif efecto == "defensa_arriba":
 			# Arquetipo tanque: si Pan acaba de pegarle fuerte, se blinda
 			peso = 15.0
-			if enemigo["defensa"] < enemigo["defensa_base"] * 1.9:
+			if enemigo["defensa"] < enemigo["defensa_base"] * (MAX_BLINDAJE - 0.05):
 				peso = 80.0 if _ultimo_fisico else (45.0 if vida > 0.6 else 25.0)
 		elif efecto == "evasion_arriba":
 			peso = 20.0
@@ -1428,7 +1429,7 @@ func _usar_objeto(id: String) -> void:
 	await _decir("%s recupera %d de vida." % [aliado["nombre"], aliado["hp"] - antes_hp])
 
 
-## Rictus grita y sus bestias recuperan un 15% de vida (también las que esperan).
+## Rictus grita y sus bestias recuperan un 10% de vida (también las que esperan).
 func _grito_de_guerra() -> void:
 	var nombre_e: String = datos.get("entrenador", {}).get("nombre", "El comandante")
 	Sonido.efecto("alerta", 0.7)
@@ -1437,11 +1438,11 @@ func _grito_de_guerra() -> void:
 	t.tween_property(sprite_entrenador, "scale", Vector2(1.2, 1.2), 0.1)
 	t.tween_property(sprite_entrenador, "scale", Vector2.ONE, 0.2)
 	await _decir("¡%s lanza su GRITO DE GUERRA!" % nombre_e)
-	var cura := maxi(1, roundi(enemigo["hp_max"] * 0.15))
+	var cura := maxi(1, roundi(enemigo["hp_max"] * 0.10))
 	enemigo["hp"] = mini(enemigo["hp_max"], enemigo["hp"] + cura)
 	for b in equipo_enemigo:
 		if b.has("hp_max") and b["hp"] > 0:
-			b["hp"] = mini(b["hp_max"], b["hp"] + roundi(b["hp_max"] * 0.15))
+			b["hp"] = mini(b["hp_max"], b["hp"] + roundi(b["hp_max"] * 0.10))
 	_destello(sprite_enemigo, Color("#ff7a3a"), 0.5)
 	_texto_flotante(sprite_enemigo, "+%d" % cura, Color("#7bf09a"))
 	_actualizar_hud()
