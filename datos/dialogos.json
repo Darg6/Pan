@@ -1934,11 +1934,11 @@
 		},
 		{
 			"quien": "",
-			"texto": "\"Burbuja Tóxica: membrana reactiva. Si la golpean con fuerza física, revienta y paraliza al agresor. Usar ataques de sombra, energía o fuego.\""
+			"texto": "\"Burbuja Tóxica: membrana reactiva. Si la golpean con fuerza física, puede reventar y paralizar al agresor. Usar ataques de sombra, energía o fuego.\""
 		},
 		{
 			"quien": "",
-			"texto": "\"Guardián de Flora: se alimenta de sus víctimas. Si su presa cae, recupera toda su vida. NUNCA dejar que se alimente.\""
+			"texto": "\"Guardián de Flora: se alimenta de sus víctimas. Si su presa cae, recupera la mitad de su vida. NUNCA dejar que se alimente.\""
 		},
 		{
 			"quien": "Pan",

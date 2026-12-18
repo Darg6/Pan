@@ -138,9 +138,9 @@ Vesper envenena el agua y vende el "antídoto" a cambio de monstruos raros o de 
 - **Guardias de la Organización**: dos en la puerta del laboratorio, con 3 bestias cada uno.
   Usan potenciadores y **Intervención Directa** (te lanzan un frasco de veneno o un molotov).
 - **Jefa: la Dra. Vesper**. Llena la arena de gas (**Campo Radioactivo**: tu carta pierde un
-  poco de vida cada turno). Burbuja Tóxica (si la golpeas con ataques físicos revienta y te
+  poco de vida cada turno). Burbuja Tóxica (si la golpeas con ataques físicos a veces revienta y te
   paraliza), Sirena de Fango (su lodo deja tu Velocidad en cero) y Guardián de Flora (te drena
-  la vida y se cura entero si debilita a tu carta). Rota tus cartas y usa ataques térmicos.
+  la vida y recupera la mitad si debilita a tu carta). Rota tus cartas y usa ataques térmicos.
 - **Al salvar la ciudad** Pan cierra la válvula del veneno, el agua sale limpia y todo el
   Sumidero lo aplaude: otro +10% de ataque para siempre. Se abre el **túnel del este**.
 
@@ -184,8 +184,8 @@ Cabañas de madera, un invernadero, la olla común y un monumento a los caídos.
 **quiere a Kael**: caza para ellos y recibe los castigos de la Organización en silencio.
 - Nadie te pide ayuda: **te piden que no le hagas daño a Kael**. La abuela Nita te da la cama gratis.
 - La **olla común** te cura una vez. *Brotes para Lucía*: 3 brotes del bosque. La despensa de Hugo.
-- **Jefe: Kael**. **Postura Defensiva** (sus bestias reciben 25% menos de daño). Dos
-  Humanoides (bloquean tus curas), Bestia Blindada (**Reflejo**: te devuelve 30% del daño
+- **Jefe: Kael**. **Postura Defensiva** (sus bestias reciben 25% menos de daño, pero
+  pegan 20% más suave: no quiere lastimarte). Un Humanoide (bloquea tus curas), Bestia Blindada (**Reflejo**: te devuelve 30% del daño
   físico) y el Vigilante Ciego (nunca falla e ignora tu defensa). Música melancólica.
 - **El evento de piedad**: al perder, la música se apaga, Kael cae de rodillas y llora. Primer
   plano del rostro de Pan y **tú decides**:
@@ -334,6 +334,18 @@ Recorridos: `valle`, `fortaleza`, `fortaleza_ejecutado`, `guardado_viejo_valle`,
 `puerta_sin_codigos`, `postjuego`, `cuspide_todo`, `marcus_sin_ayuda` (equilibrio) y `fotos`,
 `fotos_cuspide`, `fotos_final` (sin `--headless`: guardan capturas). Termina con
 `RECORRIDO OK` o con la lista de `FALLA:`.
+
+- `jefes`: pelea contra **todos** los jefes y guardias (22 combates), cada uno `VECES` veces
+  (4 por defecto) con el equipo de prueba de esa ciudad, y muestra cuántas gana el bot.
+  `JEFES=rictus,vesper` prueba solo esos. El bot juega como una persona que lee las pistas:
+  saca la carta que mejor le pega al rival y no se cura dos turnos seguidos.
+- `mapas_enteros` (sin `--headless`): saca fotos de cada mapa completo para ver si quedaron
+  partes vacías. `MAPAS=superficie,cuspide` limita la lista.
+
+Para reconstruir solo algunos mapas después de cambiar `herramientas/componer_mapas.py`:
+
+    python3 herramientas/componer_mapas.py
+    godot --headless --path . res://herramientas/construir_proyecto.tscn -- mapas=superficie,cuspide
 
 ## Créditos
 

@@ -62,7 +62,7 @@ var _estatica_pendiente := ""    # nombre de quien quedó paralizado por la est�
 var _campo_radioactivo := false  # Vesper llena la arena de gas: tus cartas pierden un poco de vida cada turno
 var _gas: ColorRect               # el verde del gas en pantalla
 var _juego_luces := false        # Silas: focos que marean (tus ataques pierden precisión, menos los sónicos)
-var _postura_defensiva := false  # Kael: sus bestias reciben un 25% menos de daño
+var _postura_defensiva := false  # Kael: sus bestias reciben un 25% menos de daño y pegan un 20% menos
 var _ley_marcial := false        # Valera: francotiradores anulan las curas de más del 50%
 var _destino: Dictionary = {}    # Oráculo de Hueso: { "indice": carta marcada, "turnos": los que le quedan }
 var _defensa_rota: Dictionary = {}   # cartas de Pan cuya defensa destruyó el Enjambre (índice -> true)
@@ -156,7 +156,7 @@ func _ready() -> void:
 			await _decir("El Visor Polarizado de Rina corta el brillo: la pérdida baja a la mitad (15%).")
 		await _decir("Consejo: los ataques SÓNICOS no necesitan ver. Nunca fallan, aunque el rival esquive.")
 	if _postura_defensiva:
-		await _decir("POSTURA DEFENSIVA: %s protege a sus bestias. Reciben un 25%% menos de daño." % datos.get("entrenador", {}).get("nombre", "Kael"))
+		await _decir("POSTURA DEFENSIVA: %s protege a sus bestias. Reciben un 25%% menos de daño, pero pegan más suave: Kael no quiere lastimarte." % datos.get("entrenador", {}).get("nombre", "Kael"))
 	if _ley_marcial:
 		Sonido.efecto("alerta", 0.8)
 		await _decir("¡LEY MARCIAL! Francotiradores apuntan a Pan: si usa una cura de más del 50%, la revientan de un disparo y pierde el turno.")
@@ -681,6 +681,8 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 			danio *= 2                   # los Humanoides se abruman con las ráfagas
 		if _postura_defensiva and defensor == enemigo:
 			danio = maxi(1, roundi(danio * 0.75))   # Postura Defensiva de Kael
+		elif _postura_defensiva and atacante == enemigo:
+			danio = maxi(1, roundi(danio * 0.8))    # ...y no quiere lastimar: sus bestias pegan más suave
 		if cargado:
 			danio = roundi(danio * 2.5)
 		defensor["hp"] = maxi(0, defensor["hp"] - danio)
@@ -747,14 +749,15 @@ func _usar_movimiento(atacante: Dictionary, defensor: Dictionary, mov: Dictionar
 	if efecto == "purificar":
 		await _luz_purificadora(atacante)
 	if defensor["hp"] <= 0:
-		# Guardián de Flora: si debilita a su rival, se cura por completo
+		# Guardián de Flora: si debilita a su rival, recupera la mitad de su vida
+		# (antes se curaba por completo: con cada carta que caía volvía a empezar y era un muro)
 		if atacante.get("pasiva", "") == "simbiosis" and atacante["hp"] > 0 and atacante["hp"] < atacante["hp_max"]:
-			atacante["hp"] = atacante["hp_max"]
+			atacante["hp"] = mini(atacante["hp_max"], atacante["hp"] + atacante["hp_max"] / 2)
 			Sonido.efecto("aparecer", 0.7)
 			_destello(spr_atacante, Color("#7bf09a"), 0.8)
-			_texto_flotante(spr_atacante, "100%", Color("#7bf09a"), true)
+			_texto_flotante(spr_atacante, "+50%", Color("#7bf09a"), true)
 			_actualizar_hud()
-			await _decir("¡SIMBIOSIS! %s absorbe la vida de %s y se cura por completo." % [atacante["nombre"], defensor["nombre"]])
+			await _decir("¡SIMBIOSIS! %s absorbe la vida de %s y recupera la mitad de su vida." % [atacante["nombre"], defensor["nombre"]])
 		return
 	if efecto != "" and efecto != "drenar" and efecto != "purificar":
 		await _aplicar_efecto(efecto, atacante, defensor, spr_atacante, spr_defensor)
@@ -874,12 +877,12 @@ func _aplicar_efecto(efecto: String, atacante: Dictionary, defensor: Dictionary,
 
 
 ## La Burbuja Tóxica revienta cuando la golpean con el cuerpo: el ácido paraliza al atacante.
-## Contra la Dra. Vesper siempre pasa; en estado salvaje, la mitad de las veces.
+## Pasa la mitad de las veces (antes, contra la Dra. Vesper pasaba siempre y era casi imposible ganarle).
 func _reventar_membrana(atacante: Dictionary, defensor: Dictionary, spr_atacante: Sprite2D, spr_defensor: Sprite2D) -> void:
-	var siempre: bool = tipo == "entrenador" and (datos.get("comandante", false) or defensor == enemigo)
 	if atacante["hp"] <= 0 or atacante.get("pasiva", "") == "membrana":
 		return
-	if not siempre and randf() >= 0.5:
+	# Revienta la mitad de las veces (antes, contra Vesper y sus guardias, reventaba siempre: era injusto)
+	if randf() >= 0.5:
 		await _decir("La gelatina de %s absorbe parte del golpe." % defensor["nombre"])
 		return
 	Sonido.efecto("burbuja")
@@ -1368,7 +1371,7 @@ func _no_puede_actuar(l: Dictionary, s: Sprite2D) -> bool:
 ## Curas, comida y potenciadores (siempre en la criatura que está peleando).
 func _usar_objeto(id: String) -> void:
 	var info: Dictionary = Juego.OBJETOS[id]
-	# Los Humanoides de Kael a veces se lanzan sobre la jeringa y no dejan curar (no se gasta el objeto)
+	# El Humanoide de Kael a veces se lanza sobre la jeringa y no deja curar (no se gasta el objeto)
 	if info["tipo"] in ["cura", "comida"] and float(enemigo.get("bloquea_curas", 0.0)) > 0.0 and enemigo["hp"] > 0 \
 			and randf() < float(enemigo["bloquea_curas"]):
 		await _acometer(sprite_enemigo, sprite_aliado)
@@ -1529,7 +1532,7 @@ func _humo(s: Sprite2D) -> void:
 
 
 ## Lo especial de cada bestia de un comandante (datos del encuentro, ej. la Bestia Blanca de Silas
-## esquiva casi todo al principio, la Bailarina paraliza al que la golpea, los Humanoides de Kael bloquean curas).
+## esquiva casi todo al principio, la Bailarina paraliza al que la golpea, el Humanoide de Kael bloquea curas).
 func _extras_de_entrenador(l: Dictionary, info: Dictionary) -> void:
 	if info.has("esquiva_inicial"):
 		l["esquivas_iniciales"] = int(info["esquiva_inicial"])

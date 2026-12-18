@@ -765,11 +765,11 @@ func _guardia(evento: String) -> void:
 		"tormenta": Juego.tormenta,
 		"curas": 1,
 	}
-	if evento == "guardia_1":
-		datos["tactico"] = true
+	if evento == "guardia_1":   # el primer guardia: un recluta nervioso, sin táctica (Toño es el difícil)
 		datos["botin"] = { "monedas": 40, "reliquias": 1 }
 		datos["entrenador"] = { "nombre": "Recluta Brizna", "sprite": "res://arte/personajes/recluta_combate.png" }
-		datos["equipo"] = [{ "id": "enjambre_mecanico", "nivel": 2 }, { "id": "gato_mutado", "nivel": 1 }]
+		datos["equipo"] = [{ "id": "gato_mutado", "nivel": 1 }, { "id": "enjambre_mecanico", "nivel": 1 }]
+		datos["curas"] = 0
 		datos["frases"] = { "inicio": "¡Nadie pasa sin pagar la cuota!", "derrota": "Rictus me va a mandar a la trituradora..." }
 	else:
 		datos["botin"] = { "monedas": 50, "reliquias": 2 }
@@ -1306,7 +1306,7 @@ func _guardia_lab(evento: String, al_pasar := false) -> void:
 		datos["potenciadores"] = 1
 		datos["botin"] = { "monedas": 70, "reliquias": 2 }
 		datos["entrenador"] = { "nombre": "Guardia Ferro", "sprite": "res://arte/personajes/guardia_org_combate.png" }
-		datos["equipo"] = [{ "id": "humanoide_sin_consciencia", "nivel": 3 }, { "id": "gato_mutado", "nivel": 2 }, { "id": "burbuja_toxica", "nivel": 2 }]
+		datos["equipo"] = [{ "id": "humanoide_sin_consciencia", "nivel": 2 }, { "id": "gato_mutado", "nivel": 1 }, { "id": "burbuja_toxica", "nivel": 2 }]
 		datos["frases"] = { "inicio": "¡Formación! Que el mocoso aprenda cómo pelea la Organización.",
 			"golpe": "¿Lo ves? Disciplina.", "derrota": "Retirada... ¡Retirada!" }
 	else:
@@ -1315,7 +1315,7 @@ func _guardia_lab(evento: String, al_pasar := false) -> void:
 		datos["potenciadores"] = 2
 		datos["botin"] = { "monedas": 90, "reliquias": 3 }
 		datos["entrenador"] = { "nombre": "Guardia Lince", "sprite": "res://arte/personajes/guardia_org_combate.png" }
-		datos["equipo"] = [{ "id": "tejedor_de_sombras", "nivel": 3 }, { "id": "sirena_de_fango", "nivel": 2 }, { "id": "lobo_de_ceniza", "nivel": 3 }]
+		datos["equipo"] = [{ "id": "tejedor_de_sombras", "nivel": 2 }, { "id": "sirena_de_fango", "nivel": 2 }, { "id": "lobo_de_ceniza", "nivel": 2 }]
 		datos["frases"] = { "inicio": "Nada personal, niño. Bueno... un poco sí.",
 			"golpe": "¡Ja! ¡Arde!", "pierde": "Tsk. Siguiente.", "derrota": "La doctora va a hacer experimentos conmigo por esto..." }
 	await mapa.iniciar_combate(datos)
@@ -1370,9 +1370,9 @@ func _pelear_con_vesper() -> void:
 		"botin": { "monedas": 250, "reliquias": 5 },
 		"entrenador": { "nombre": "Dra. Vesper", "sprite": "res://arte/personajes/vesper_combate.png" },
 		"equipo": [
-			{ "id": "burbuja_toxica", "nivel": 3 },
-			{ "id": "sirena_de_fango", "nivel": 3 },
-			{ "id": "guardian_de_flora", "nivel": 4 },
+			{ "id": "burbuja_toxica", "nivel": 2 },
+			{ "id": "sirena_de_fango", "nivel": 2 },
+			{ "id": "guardian_de_flora", "nivel": 2 },
 		],
 		"frases": {
 			"inicio": "Respira hondo, espécimen. El gas es parte del experimento.",

@@ -155,6 +155,44 @@ def guardar(nombre, mapa):
     with open(ruta, "w", encoding="utf-8") as f:
         f.write("\n".join("".join(fila) for fila in mapa) + "\n")
 
+# --- Menos páramo vacío (dic 2026): el barrio en ruinas del oeste, un paso a desnivel caído
+# y pilas de contenedores en las afueras de Bastión. Solo rect/poner (no gasta rng: los demás
+# mapas salen iguales).
+def ruina(x0, y0, x1, y1, ch_top="#", ch_cara="W"):
+    rect(x0, y0, x1, y1 - 1, ch_top)
+    rect(x0, y1, x1, y1, ch_cara)
+
+ruina(2, 3, 21, 7)                 # edificios derrumbados al norte del barrio
+ruina(15, 8, 21, 20)               # manzana caída junto al cuello de botella
+ruina(2, 8, 6, 14)
+for (x, y) in ((7, 9), (8, 9), (13, 10), (14, 16), (3, 18), (4, 18), (12, 20)):
+    poner(x, y, "k")
+for (x, y) in ((7, 15), (14, 21)):
+    poner(x, y, "n")
+poner(13, 13, "o")
+poner(9, 18, "[")
+poner(10, 18, "]")
+# Paso a desnivel caído (centro-norte) y un bloque de oficinas
+ruina(40, 3, 49, 8)
+ruina(31, 14, 36, 18)
+for (x, y) in ((37, 15), (38, 16), (30, 15), (41, 9), (47, 9), (39, 11)):
+    poner(x, y, "k")
+for (x, y) in ((26, 19), (42, 14)):
+    poner(x, y, "[")
+    poner(x + 1, y, "]")
+rect(33, 24, 35, 25, "T")
+for (x, y) in ((28, 11), (46, 15), (35, 27)):
+    poner(x, y, "Y")
+# Pilas de contenedores en las afueras de Bastión (los que no entraron en la muralla)
+for (x0, y0, x1, ch) in ((64, 15, 69, "R"), (65, 26, 70, "U"), (52, 35, 57, "R")):
+    cara = "r" if ch == "R" else "u"
+    rect(x0, y0, x1, y0, ch)
+    rect(x0, y0 + 1, x1, y0 + 2, cara)
+for (x, y) in ((63, 33), (69, 36), (58, 24), (51, 26)):
+    poner(x, y, "n")
+for (x, y) in ((68, 30), (64, 20), (56, 38)):
+    poner(x, y, "o")
+
 guardar("superficie.txt", m)
 
 # Refugio Cero (interior)
@@ -397,6 +435,14 @@ ablob(30, 5, 3, 1, "%")
 arect(56, 2, 62, 4, "#")
 arect(57, 5, 57, 7, "W"); arect(61, 5, 61, 7, "W")
 arect(58, 5, 60, 7, ".")
+# Menos tierra vacía (dic 2026): otro edificio caído al norte y chatarra en las esquinas del sur
+arect(45, 2, 51, 3, "#"); arect(45, 4, 51, 4, "W")
+for (x, y) in ((44, 6), (52, 5), (9, 7), (21, 4)):
+    a[y][x] = "k"
+for (x, y) in ((58, 18), (2, 22)):
+    a[y][x] = "["; a[y][x + 1] = "]"
+for (x, y) in ((61, 20), (60, 23), (57, 21), (3, 18), (2, 20), (8, 23), (62, 17)):
+    a[y][x] = "nko"[(x + y) % 3]
 guardar("autopista.txt", a)
 
 
@@ -750,6 +796,22 @@ for y in range(2, 8):
     for x in range(32, CW - 4):
         if ch[y][x] == ".":
             ch[y][x] = "x" if x == 32 else "."
+# Menos nieve vacía (dic 2026): bosquecitos de pinos y escombros donde no había nada.
+# Usa su propio azar para no cambiar los otros mapas.
+r_extra = random.Random(5150)
+lejos_de = ((21.5, 57.5), (21.5, 6.5), (26.5, 4.4), (30, 48), (26.5, 49.4), (26.5, 33.4), (28.5, 32.5), (33.5, 15.4),
+            (31, 52.4), (8, 40.4), (29.5, 44.5), (29.5, 39), (13, 8), (31, 8), (22, 3))
+copia = [fila[:] for fila in ch]
+for y in range(9, CH - 3):
+    for x in range(4, CW - 4):
+        if copia[y][x] != ".":
+            continue
+        if any(abs(x - ex) < 3.5 and abs(y - ey) < 3.5 for (ex, ey) in lejos_de):
+            continue
+        vacios = sum(1 for yy in range(y - 3, y + 4) for xx in range(x - 3, x + 4)
+                     if 0 <= yy < CH and 0 <= xx < CW and copia[yy][xx] == ".")
+        if vacios >= 46 and r_extra.random() < 0.22:
+            ch[y][x] = r_extra.choice("PPPPe")
 guardar("canon_helado.txt", ch)
 
 
@@ -864,6 +926,18 @@ g_blob(cu, r, 45, 37, 5, 3, "t", sobre="v")
 g_rect(cu, 38, 33, 41, 34, ".")
 # el mirador del noreste: grietas viejas donde (más adelante) anidan bestias raras
 g_rect(cu, 40, 5, 51, 7, "v")
+# Menos césped vacío (dic 2026): la piscina privada de los Alba, canteros y arbustos podados
+g_rect(cu, 42, 18, 51, 24, "."); g_rect(cu, 43, 19, 50, 23, "o"); g_rect(cu, 44, 20, 49, 22, "~")
+for (x, y) in ((42, 18), (51, 18), (42, 24), (51, 24)):
+    cu[y][x] = "l"
+cu[24][46] = "b"; cu[24][47] = "b"
+for (x0, y0, x1, y1, ch) in ((40, 12, 43, 13, "F"), (46, 12, 49, 13, "f"), (14, 6, 16, 8, "f"), (4, 14, 8, 15, "F"),
+                              (4, 28, 8, 29, "f"), (6, 39, 9, 40, "F"), (33, 39, 35, 41, "F")):
+    g_rect(cu, x0, y0, x1, y1, ch)
+for (x, y) in ((40, 15), (43, 15), (46, 15), (49, 15), (14, 11), (16, 13), (14, 15), (11, 41), (21, 39), (39, 19)):
+    cu[y][x] = "B"
+# estanque de los nenúfares (suroeste)
+g_rect(cu, 13, 39, 19, 42, "o"); g_rect(cu, 14, 40, 18, 41, "~")
 guardar("cuspide.txt", cu)
 
 # ---------------------------------------------------------------------------
@@ -883,5 +957,9 @@ for x in (6, 10, 19, 23):
     for y in (6, 10, 14, 18):
         ag[y][x] = "C"
 g_rect(ag, 14, AH - 1, 15, AH - 1, "a")
+# Menos sala vacía (dic 2026): muros más cerca y faroles junto a la alfombra
+g_rect(ag, 2, 3, 4, AH - 2, "M"); g_rect(ag, AW - 5, 3, AW - 3, AH - 2, "M")
+for y in (8, 20):   # (en las filas 12-17 caen los escombros después de la pelea)
+    ag[y][11] = "l"; ag[y][18] = "l"
 guardar("aguja_del_alba.txt", ag)
 print("Mapas de la Ciudad 6 escritos")

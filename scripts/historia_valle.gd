@@ -325,10 +325,9 @@ func _pelear_con_kael() -> void:
 		"entrenador": { "nombre": "Kael", "sprite": "res://arte/personajes/kael_combate.png",
 			"sprite_rodillas": "res://arte/personajes/kael_rodillas_combate.png" },
 		"equipo": [
-			{ "id": "humanoide_sin_consciencia", "nivel": 5, "bloquea_curas": 0.35 },
-			{ "id": "humanoide_sin_consciencia", "nivel": 5, "bloquea_curas": 0.35 },
-			{ "id": "bestia_blindada", "nivel": 6 },
-			{ "id": "vigilante_ciego", "nivel": 6 },
+			{ "id": "humanoide_sin_consciencia", "nivel": 4, "bloquea_curas": 0.35 },
+			{ "id": "bestia_blindada", "nivel": 5 },
+			{ "id": "vigilante_ciego", "nivel": 5 },
 		],
 		"frases": {
 			"inicio": "No quiero hacer esto, chico. Mis bestias solo se van a defender.",
