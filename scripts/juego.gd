@@ -253,7 +253,8 @@ func _autodiagnostico() -> void:
 			+ "\nPor eso no cargan el tema, los tilesets ni los mapas.\n\n" \
 			+ "ARREGLO: cierra el juego y pulsa F5 otra vez (el Importador Pan las importa antes de correr). " \
 			+ "Si sigue igual: cierra Godot, ábrelo otra vez, espera a que termine la barra de importación y pulsa F5. " \
-			+ "Revisa que el plugin esté activo en Proyecto > Configuración del proyecto > Plugins > Importador Pan.\n\n" + texto
+			+ "Revisa que el plugin esté activo en Proyecto > Configuración del proyecto > Plugins > Importador Pan. " \
+			+ "Último recurso: cierra Godot, borra la carpeta .godot dentro de la carpeta del juego y ábrelo otra vez.\n\n" + texto
 	if not distintos.is_empty():
 		texto += "\n\nEstos archivos son distintos a los de GitHub (quizás Godot guardó encima una versión vieja):\n" \
 			+ "\n".join(distintos.slice(0, 8)) + ("\n..." if distintos.size() > 8 else "")
